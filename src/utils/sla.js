@@ -163,14 +163,14 @@ export function calcResponseSLA(ticket, now = new Date()) {
   };
 }
 
-// * Display config per slaStatus
+// * Display config per slaStatus (aligned with Unslop semantic design tokens)
 export const SLA_STATUS_CONFIG = {
-  'not-started': { label: 'รอรับงาน (ยังไม่นับ)', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.08)', icon: 'clock' },
-  'on-track': { label: 'ยังอยู่ในเกณฑ์', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.12)', icon: 'check' },
-  'at-risk':  { label: 'ใกล้ครบกำหนด', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.12)', icon: 'triangle-exclamation' },
-  'breached': { label: 'เกินกำหนด (ยังไม่เสร็จ)', color: '#ef4444', bg: 'rgba(239, 68, 68, 0.12)', icon: 'circle-xmark' },
-  'met':      { label: 'เสร็จทันกำหนด',   color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)', icon: 'circle-check' },
-  'missed':   { label: 'เสร็จเกินกำหนด', color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)', icon: 'circle-xmark' },
+  'not-started': { label: 'รอเจ้าหน้าที่รับงาน', color: 'var(--accent, #4f46e5)', bg: 'var(--accent-pale, rgba(79, 70, 229, 0.1))', icon: 'clock' },
+  'on-track':    { label: 'อยู่ในเวลาที่กำหนด', color: 'var(--status-progress, #2563eb)', bg: 'var(--status-progress-bg, rgba(37, 99, 235, 0.1))', icon: 'check' },
+  'at-risk':     { label: 'ใกล้ครบกำหนดเวลา', color: 'var(--status-approve, #d97706)', bg: 'var(--status-approve-bg, rgba(217, 119, 6, 0.1))', icon: 'triangle-exclamation' },
+  'breached':    { label: 'เกินเวลาที่กำหนด', color: 'var(--status-rejected, #dc2626)', bg: 'var(--status-rejected-bg, rgba(220, 38, 38, 0.1))', icon: 'circle-xmark' },
+  'met':         { label: 'เสร็จทันเวลา',   color: 'var(--status-resolved, #16a34a)', bg: 'var(--status-resolved-bg, rgba(22, 163, 74, 0.1))', icon: 'circle-check' },
+  'missed':      { label: 'เสร็จช้ากว่ากำหนด', color: 'var(--status-closed, #64748b)', bg: 'var(--status-closed-bg, rgba(100, 116, 139, 0.1))', icon: 'circle-xmark' },
 };
 
 // Format the deadline date to a readable Thaistyle string.

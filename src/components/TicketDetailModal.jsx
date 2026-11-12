@@ -1058,8 +1058,8 @@ export default function TicketDetailModal({ ticket, onClose }) {
                   fontWeight: 800, fontSize: 14, boxShadow: '0 4px 10px rgba(16,185,129,0.2)'
                 }}>1</div>
                 <div className="detail-step-text">
-                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>ยื่น Ticket แล้ว</div>
-                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>รับเรื่องแล้ว</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: 'var(--text-primary)' }}>แจ้งปัญหาแล้ว</div>
+                  <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>ส่งเรื่องเข้าระบบแล้ว</div>
                 </div>
               </div>
 
@@ -1083,7 +1083,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                 }}>2</div>
                 <div className="detail-step-text">
                   <div style={{ fontSize: 14, fontWeight: 800, color: getStepStatus(2) === 'completed' ? 'var(--text-primary)' : 'var(--text-muted)' }}>กำลังดำเนินการ</div>
-                  <div style={{ fontSize: 11, color: getStepStatus(2) === 'completed' ? 'var(--text-muted)' : 'var(--text-muted)' }}>เจ้าหน้าที่กำลังแก้ไข</div>
+                  <div style={{ fontSize: 11, color: getStepStatus(2) === 'completed' ? 'var(--text-muted)' : 'var(--text-muted)' }}>เจ้าหน้าที่กำลังช่วยเหลือ</div>
                 </div>
               </div>
 
@@ -1106,8 +1106,8 @@ export default function TicketDetailModal({ ticket, onClose }) {
                   border: getStepStatus(3) === 'completed' ? 'none' : '1.5px solid var(--border-light)'
                 }}>3</div>
                 <div className="detail-step-text">
-                  <div style={{ fontSize: 14, fontWeight: 800, color: getStepStatus(3) === 'completed' ? 'var(--text-primary)' : 'var(--text-muted)' }}>แก้ไขเสร็จสิ้น</div>
-                  <div style={{ fontSize: 11, color: getStepStatus(3) === 'completed' ? 'var(--text-muted)' : 'var(--text-muted)' }}>ปัญหาได้รับการแก้ไข</div>
+                  <div style={{ fontSize: 14, fontWeight: 800, color: getStepStatus(3) === 'completed' ? 'var(--text-primary)' : 'var(--text-muted)' }}>แก้ไขแล้ว</div>
+                  <div style={{ fontSize: 11, color: getStepStatus(3) === 'completed' ? 'var(--text-muted)' : 'var(--text-muted)' }}>ดำเนินการเรียบร้อยแล้ว</div>
                 </div>
               </div>
             </div>
@@ -1193,37 +1193,38 @@ export default function TicketDetailModal({ ticket, onClose }) {
               {(() => {
                 const STATUS_LABEL = {
                   pending:      { label: 'รอดำเนินการ',    cls: 'status-pending',      icon: 'clock' },
-                  progress:     { label: 'กำลังแก้ไข',     cls: 'status-progress',     icon: 'spinner' },
+                  progress:     { label: 'กำลังดำเนินการ', cls: 'status-progress',     icon: 'spinner' },
                   'wait-approve': { label: 'รออนุมัติ',    cls: 'status-wait-approve', icon: 'hourglass-half' },
                   approved:     { label: 'อนุมัติแล้ว',    cls: 'status-approved',     icon: 'circle-check' },
-                  rejected:     { label: 'ปฏิเสธ',         cls: 'status-rejected',     icon: 'circle-xmark' },
-                  forwarded:    { label: 'ส่งต่อแผนก',     cls: 'status-forwarded',    icon: 'share-from-square' },
-                  'wait-parts': { label: 'รออะไหล่/อุปกรณ์', cls: 'status-wait-parts', icon: 'box-open' },
-                  resolved:     { label: 'แก้ไขเสร็จสิ้น', cls: 'status-resolved',    icon: 'circle-check' },
-                  cancelled:    { label: 'ยกเลิก',          cls: 'status-cancelled',   icon: 'ban' },
+                  rejected:     { label: 'ไม่อนุมัติ',     cls: 'status-rejected',     icon: 'circle-xmark' },
+                  forwarded:    { label: 'ส่งต่อแผนกอื่น', cls: 'status-forwarded',    icon: 'share-from-square' },
+                  'wait-parts': { label: 'รออะไหล่ / อุปกรณ์', cls: 'status-wait-parts', icon: 'box-open' },
+                  resolved:     { label: 'แก้ไขแล้ว',     cls: 'status-resolved',     icon: 'circle-check' },
+                  cancelled:    { label: 'ยกเลิกแล้ว',    cls: 'status-cancelled',    icon: 'ban' },
                 };
                 const st = STATUS_LABEL[detailTicket.status] || { label: detailTicket.status, cls: 'status-pending', icon: 'info' };
                 // Map color configurations matching style or fallback
                 const statusColors = {
-                  pending: { bg: 'rgba(71,85,105,0.08)', color: '#475569', border: 'rgba(71,85,105,0.2)' },
-                  progress: { bg: 'rgba(59,130,246,0.08)', color: '#2563eb', border: 'rgba(59,130,246,0.2)' },
-                  'wait-approve': { bg: 'rgba(245,158,11,0.08)', color: '#d97706', border: 'rgba(245,158,11,0.2)' },
-                  approved: { bg: 'rgba(16,185,129,0.08)', color: '#059669', border: 'rgba(16,185,129,0.2)' },
-                  rejected: { bg: 'rgba(239,68,68,0.08)', color: '#dc2626', border: 'rgba(239,68,68,0.2)' },
-                  forwarded: { bg: 'rgba(124,58,237,0.08)', color: '#7c3aed', border: 'rgba(124,58,237,0.2)' },
-                  'wait-parts': { bg: 'rgba(245,158,11,0.12)', color: '#b45309', border: 'rgba(245,158,11,0.25)' },
-                  resolved: { bg: 'rgba(16,185,129,0.08)', color: '#16a34a', border: 'rgba(16,185,129,0.2)' },
-                  cancelled: { bg: 'rgba(239,68,68,0.08)', color: '#dc2626', border: 'rgba(239,68,68,0.2)' },
+                  pending: { bg: 'var(--status-pending-bg)', color: 'var(--status-pending)', border: 'var(--status-pending-border)' },
+                  progress: { bg: 'var(--status-progress-bg)', color: 'var(--status-progress)', border: 'var(--status-progress-border)' },
+                  'wait-approve': { bg: 'var(--status-approve-bg)', color: 'var(--status-approve)', border: 'var(--status-approve-border)' },
+                  approved: { bg: 'var(--status-approved-bg)', color: 'var(--status-approved)', border: 'var(--status-approved-border)' },
+                  rejected: { bg: 'var(--status-rejected-bg)', color: 'var(--status-rejected)', border: 'var(--status-rejected-border)' },
+                  forwarded: { bg: 'var(--status-forwarded-bg)', color: 'var(--status-forwarded)', border: 'var(--status-forwarded-border)' },
+                  'wait-parts': { bg: 'var(--status-parts-bg)', color: 'var(--status-parts)', border: 'var(--status-parts-border)' },
+                  resolved: { bg: 'var(--status-resolved-bg)', color: 'var(--status-resolved)', border: 'var(--status-resolved-border)' },
+                  closed: { bg: 'var(--status-closed-bg)', color: 'var(--status-closed)', border: 'var(--status-closed-border)' },
+                  cancelled: { bg: 'var(--status-cancelled-bg)', color: 'var(--status-cancelled)', border: 'var(--status-cancelled-border)' },
                 };
                 const col = statusColors[detailTicket.status] || { bg: 'var(--primary-bg)', color: 'var(--primary)', border: 'var(--border-light)' };
                 return (
                   <span style={{
                     background: col.bg,
-                    border: `1.5px solid ${col.border}`,
-                    padding: '4px 10px',
-                    borderRadius: 20,
+                    border: `1px solid ${col.border}`,
+                    padding: '3px 9px',
+                    borderRadius: 'var(--radius-sm)',
                     fontSize: 12,
-                    fontWeight: 800,
+                    fontWeight: 600,
                     color: col.color,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -1236,15 +1237,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
               })()}
 
               {/* ID */}
-              <span style={{
-                background: 'var(--primary-bg)',
-                border: '1px solid var(--border-light)',
-                padding: '4px 10px',
-                borderRadius: 20,
-                fontSize: 12,
-                fontWeight: 700,
-                color: 'var(--primary)'
-              }}>
+              <span className="ticket-id" style={{ fontSize: 12, padding: '3px 9px' }}>
                 #{detailTicket.id.substring(0, 8)}
               </span>
               
@@ -1252,10 +1245,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
               <span style={{
                 background: 'rgba(59,130,246,0.08)',
                 border: '1px solid rgba(59,130,246,0.2)',
-                padding: '4px 10px',
-                borderRadius: 20,
+                padding: '3px 9px',
+                borderRadius: 'var(--radius-sm)',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: 'var(--primary-light)',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -1272,11 +1265,11 @@ export default function TicketDetailModal({ ticket, onClose }) {
               {/* Urgency */}
               <span style={{
                 background: urgInfo.bg,
-                border: `1.5px solid ${urgInfo.border}`,
-                padding: '4px 10px',
-                borderRadius: 20,
+                border: `1px solid ${urgInfo.border}`,
+                padding: '3px 9px',
+                borderRadius: 'var(--radius-sm)',
                 fontSize: 12,
-                fontWeight: 800,
+                fontWeight: 600,
                 color: urgInfo.color,
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -1290,10 +1283,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
               <span style={{
                 background: 'rgba(99, 102, 241, 0.08)',
                 border: '1px solid rgba(99, 102, 241, 0.2)',
-                padding: '4px 10px',
-                borderRadius: 20,
+                padding: '3px 9px',
+                borderRadius: 'var(--radius-sm)',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: 'rgb(99, 102, 241)'
               }}>
                 ส่งถึง: {detailTicket.targetDepartment || '-'}
@@ -1303,10 +1296,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
               <span style={{
                 background: 'rgba(236,72,153,0.08)',
                 border: '1px solid rgba(236,72,153,0.2)',
-                padding: '4px 10px',
-                borderRadius: 20,
+                padding: '3px 9px',
+                borderRadius: 'var(--radius-sm)',
                 fontSize: 12,
-                fontWeight: 700,
+                fontWeight: 600,
                 color: '#ec4899'
               }}>
                 เป้าหมายเวลา: {detailTicket.urgency === 'critical' ? '1 ชม.' : detailTicket.urgency === 'high' ? '4 ชม.' : '24-72 ชม.'}
@@ -1327,10 +1320,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
                         ? 'rgba(239,68,68,0.2)' 
                         : 'rgba(245,158,11,0.2)'
                   }`,
-                  padding: '4px 10px',
-                  borderRadius: 20,
+                  padding: '3px 9px',
+                  borderRadius: 'var(--radius-sm)',
                   fontSize: 12,
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: detailTicket.managerApproval === 'approved' 
                     ? 'var(--success)' 
                     : detailTicket.managerApproval === 'rejected' 
@@ -1359,13 +1352,13 @@ export default function TicketDetailModal({ ticket, onClose }) {
             </div>
 
             {/* Subject */}
-            <h1 className="detail-subject" style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0 0 0' }}>
+            <h1 className="detail-subject" style={{ fontSize: 20, fontWeight: 600, color: 'var(--text-primary)', margin: '4px 0 0 0', letterSpacing: '-0.02em' }}>
               {detailTicket.subject}
             </h1>
 
             {/* Description Section */}
             <div className="detail-desc-section" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <div className="detail-desc-title" style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <div className="detail-desc-title" style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>
                 รายละเอียด
               </div>
               <div className="detail-desc-content" style={{
@@ -1556,14 +1549,14 @@ export default function TicketDetailModal({ ticket, onClose }) {
               </div>
               
               <div style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span>ส่งเมื่อ: {detailTicket.createdAt}</span>
+                <span>แจ้งเมื่อ: {detailTicket.createdAt}</span>
                 {canCancel && (
                   <button 
                     onClick={async () => {
                       if (statusUpdating !== null) return;
                       const confirmed = await showCustomConfirm({
-                        title: 'ยืนยันการยกเลิก Ticket',
-                        message: 'คุณต้องการยกเลิก Ticket นี้ใช่หรือไม่?'
+                        title: 'ยืนยันการยกเลิกรายการแจ้งปัญหา',
+                        message: 'คุณต้องการยกเลิกรายการแจ้งปัญหานี้ใช่หรือไม่?'
                       });
                       if (!confirmed) return;
                       
@@ -1574,10 +1567,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
                         if (reloadTickets) {
                           await reloadTickets();
                         }
-                        addToast('ยกเลิก Ticket เรียบร้อยแล้ว', 'success');
+                        addToast('ยกเลิกรายการแจ้งปัญหาเรียบร้อยแล้ว', 'success');
                       } catch (err) {
                         console.error(err);
-                        addToast(`ยกเลิก Ticket ล้มเหลว: ${err.message || err}`, 'error');
+                        addToast(`ไม่สามารถยกเลิกรายการได้: ${err.message || err}`, 'error');
                       } finally {
                         setStatusUpdating(null);
                       }
@@ -1607,7 +1600,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                         กำลังยกเลิก...
                       </>
                     ) : (
-                      'ยกเลิก Ticket'
+                      'ยกเลิกรายการ'
                     )}
                   </button>
                 )}
@@ -1693,7 +1686,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                     }}
                   >
                     <i className="fa-solid fa-clock-rotate-left"></i>
-                    <span>ประวัติระบบ</span>
+                    <span>ประวัติการดำเนินการ</span>
                     <span style={{
                       background: activeChatTab === 'system' ? 'var(--primary-bg)' : 'var(--border-light)',
                       color: activeChatTab === 'system' ? 'var(--primary)' : 'var(--text-muted)',
@@ -1725,12 +1718,12 @@ export default function TicketDetailModal({ ticket, onClose }) {
                     {activeChatTab === 'chat' ? (
                       <>
                         <i className="fa-solid fa-message-slash" style={{ fontSize: 24, marginBottom: 8, display: 'block', opacity: 0.5 }}></i>
-                        ไม่มีประวัติการพูดคุยสนทนา
+                        ยังไม่มีข้อความพูดคุย
                       </>
                     ) : (
                       <>
                         <i className="fa-solid fa-clock-rotate-left" style={{ fontSize: 24, marginBottom: 8, display: 'block', opacity: 0.5 }}></i>
-                        ไม่มีประวัติการอัปเดตระบบ
+                        ยังไม่มีประวัติการดำเนินการ
                       </>
                     )}
                   </div>
@@ -1849,7 +1842,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                 const isUnsent = item.event === "ยกเลิกการส่งข้อความแล้ว";
                                 return (
                                   <div  style={{
-                                      background: isUnsent ? 'rgba(0,0,0,0.02)' : ((item.event === "ส่งรูปภาพประกอบ" && item.attachmentUrl) ? 'transparent' : (isMe ? 'linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%)' : 'var(--bg-main)')),
+                                      background: isUnsent ? 'rgba(0,0,0,0.02)' : ((item.event === "ส่งรูปภาพประกอบ" && item.attachmentUrl) ? 'transparent' : (isMe ? 'var(--primary)' : 'var(--bg-main)')),
                                       border: isUnsent ? '1px dashed var(--border)' : ((item.event === "ส่งรูปภาพประกอบ" && item.attachmentUrl) ? 'none' : (isMe ? 'none' : '1px solid var(--border-light)')),
                                       borderRadius: isMe ? '12px 0 12px 12px' : '0 12px 12px 12px',
                                       padding: (item.event === "ส่งรูปภาพประกอบ" && item.attachmentUrl) ? '0' : '10px 12px',
@@ -2207,7 +2200,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-light)', paddingBottom: 10 }}>
                     <i className="fa-solid fa-shield-halved" style={{ color: 'var(--success)', fontSize: 16 }}></i>
-                    <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>แผงควบคุมเจ้าหน้าที่</h2>
+                    <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>การจัดการสำหรับเจ้าหน้าที่</h2>
                   </div>
 
                   <div className="detail-control-actions" style={{
@@ -2220,20 +2213,20 @@ export default function TicketDetailModal({ ticket, onClose }) {
                     {(!isAssigned || isMyCase) && (
                       <div className="detail-control-buttons-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                         <span style={{ fontSize: 11, color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                          จัดการสถานะ (สำหรับคุณ — {currentUser?.name})
+                          อัปเดตสถานะงาน (ผู้รับผิดชอบ: {currentUser?.name})
                         </span>
                         
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                           {(!isAssigned && canClaim) ? (
                             <span style={{ fontSize: 13, color: 'var(--danger)', fontStyle: 'italic', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <i className="fa-solid fa-circle-exclamation"></i> กรุณากดปุ่ม "รับผิดชอบงานนี้" ก่อนเพื่อจัดการสถานะตั๋ว
+                              <i className="fa-solid fa-circle-exclamation"></i> กรุณากดปุ่ม "รับผิดชอบงานนี้" ก่อนเพื่ออัปเดตสถานะ
                             </span>
                           ) : (
                             <>
                               {[
-                                { statusVal: 'progress', label: 'เริ่มดำเนินการ', icon: 'fa-play', color: '#2563eb', bg: 'rgba(37,99,235,0.06)' },
+                                { statusVal: 'progress', label: 'กำลังดำเนินการ', icon: 'fa-play', color: '#2563eb', bg: 'rgba(37,99,235,0.06)' },
                                 { statusVal: 'wait-approve', label: 'ขออนุมัติ', icon: 'fa-hourglass-half', color: '#8b5cf6', bg: 'rgba(139,92,246,0.06)' },
-                                { statusVal: 'wait-parts', label: 'รออะไหล่', icon: 'fa-wrench', color: '#b45309', bg: 'rgba(245,158,11,0.06)' },
+                                { statusVal: 'wait-parts', label: 'รออะไหล่ / อุปกรณ์', icon: 'fa-wrench', color: '#b45309', bg: 'rgba(245,158,11,0.06)' },
                                 { statusVal: 'resolved', label: 'แก้ไขแล้ว', icon: 'fa-circle-check', color: '#10b981', bg: 'rgba(16,185,129,0.06)' },
                               ].filter(btn => {
                                 // Managers and Admins do not need to request approval (wait-approve)
@@ -2272,7 +2265,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                       if (isDisabled) return;
                                       const confirmed = await showCustomConfirm({
                                         title: 'ยืนยันการเปลี่ยนสถานะ',
-                                        message: `คุณต้องการเปลี่ยนสถานะของ Ticket เป็น "${btn.label}" ใช่หรือไม่?`
+                                        message: `คุณต้องการเปลี่ยนสถานะของรายการนี้เป็น "${btn.label}" ใช่หรือไม่?`
                                       });
                                       if (!confirmed) return;
                                       
@@ -2286,7 +2279,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                         addToast(`เปลี่ยนสถานะเป็น "${btn.label}" เรียบร้อยแล้ว`, 'success');
                                       } catch (err) {
                                         console.error(err);
-                                        addToast(`เปลี่ยนสถานะล้มเหลว: ${err.message || err}`, 'error');
+                                        addToast(`เปลี่ยนสถานะไม่สำเร็จ: ${err.message || err}`, 'error');
                                       } finally {
                                         setStatusUpdating(null);
                                       }
@@ -2329,7 +2322,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                         <i className={`fa-solid ${btn.icon}`}></i>
                                       </>
                                     )}
-                                    <span>{btn.label}{isCurrent ? ' (ปัจจุบัน)' : ''}</span>
+                                    <span>{btn.label}</span>
                                   </button>
                                 );
                               })}
@@ -2393,7 +2386,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                               if (!currentUser || statusUpdating !== null) return;
                               const confirmed = await showCustomConfirm({
                                 title: 'ยืนยันการรับผิดชอบงาน',
-                                message: 'คุณต้องการรับผิดชอบ Ticket นี้ใช่หรือไม่?'
+                                message: 'คุณต้องการรับผิดชอบรายการแจ้งปัญหานี้ใช่หรือไม่?'
                               });
                               if (!confirmed) return;
                               setStatusUpdating('claim');
@@ -2403,10 +2396,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                 if (reloadTickets) {
                                   await reloadTickets();
                                 }
-                                addToast('รับผิดชอบงานสำเร็จเรียบร้อยแล้ว', 'success');
+                                addToast('รับผิดชอบงานเรียบร้อยแล้ว', 'success');
                               } catch (err) {
                                 console.error(err);
-                                addToast(`รับผิดชอบงานล้มเหลว: ${err.message || err}`, 'error');
+                                addToast(`รับผิดชอบงานไม่สำเร็จ: ${err.message || err}`, 'error');
                               } finally {
                                 setStatusUpdating(null);
                               }
@@ -2446,7 +2439,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                   if (statusUpdating !== null) return;
                                   const confirmed = await showCustomConfirm({
                                     title: 'ยืนยันการยกเลิกรับงาน',
-                                    message: 'คุณต้องการยกเลิกรับงานนี้และให้ Ticket กลับไปสถานะรอมอบหมายใช่หรือไม่?'
+                                    message: 'คุณต้องการยกเลิกรับงานนี้และคืนสถานะกลับเป็นรอมอบหมายใช่หรือไม่?'
                                   });
                                   if (!confirmed) return;
                                   setStatusUpdating('release');
@@ -2456,10 +2449,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                     if (reloadTickets) {
                                       await reloadTickets();
                                     }
-                                    addToast('ยกเลิกรับงานสำเร็จเรียบร้อยแล้ว', 'success');
+                                    addToast('ยกเลิกรับงานเรียบร้อยแล้ว', 'success');
                                   } catch (err) {
                                     console.error(err);
-                                    addToast(`ยกเลิกรับงานล้มเหลว: ${err.message || err}`, 'error');
+                                    addToast(`ยกเลิกรับงานไม่สำเร็จ: ${err.message || err}`, 'error');
                                   } finally {
                                     setStatusUpdating(null);
                                   }
@@ -2496,7 +2489,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                     if (statusUpdating !== null) return;
                                     const confirmed = await showCustomConfirm({
                                       title: 'ยืนยันการรับช่วงงานแทน',
-                                      message: `คุณต้องการรับช่วงต่อดูแล Ticket นี้แทน ${detailTicket.assignedTo} ใช่หรือไม่?`
+                                      message: `คุณต้องการรับช่วงดูแลงานนี้แทน ${detailTicket.assignedTo} ใช่หรือไม่?`
                                     });
                                     if (!confirmed) return;
                                     
@@ -2507,10 +2500,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                       if (reloadTickets) {
                                         await reloadTickets();
                                       }
-                                      addToast(`รับช่วงต่อดูแล Ticket นี้เรียบร้อยแล้ว`, 'success');
+                                      addToast('รับช่วงดูแลงานนี้เรียบร้อยแล้ว', 'success');
                                     } catch (err) {
                                       console.error(err);
-                                      addToast(`รับช่วงต่อล้มเหลว: ${err.message || err}`, 'error');
+                                      addToast(`รับช่วงงานไม่สำเร็จ: ${err.message || err}`, 'error');
                                     } finally {
                                       setStatusUpdating(null);
                                     }
@@ -2542,8 +2535,8 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                   onClick={async () => {
                                     if (statusUpdating !== null) return;
                                     const note = await showCustomConfirm({
-                                      title: 'เหตุผลในการยกเลิก Ticket แทน',
-                                      message: `กรุณาระบุเหตุผลในการยกเลิก Ticket แทน ${detailTicket.assignedTo}:`,
+                                      title: 'เหตุผลในการยกเลิกรายการแทน',
+                                      message: `กรุณาระบุเหตุผลในการยกเลิกรายการนี้แทน ${detailTicket.assignedTo}:`,
                                       showInput: true,
                                       inputPlaceholder: 'ระบุเหตุผลที่นี่...',
                                       requiredInput: true
@@ -2556,10 +2549,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                         if (reloadTickets) {
                                           await reloadTickets();
                                         }
-                                        addToast('ยกเลิก Ticket แทนผู้รับผิดชอบเรียบร้อยแล้ว', 'success');
+                                        addToast('ยกเลิกรายการแทนผู้รับผิดชอบเรียบร้อยแล้ว', 'success');
                                       } catch (err) {
                                         console.error(err);
-                                        addToast(`ยกเลิก Ticket ล้มเหลว: ${err.message || err}`, 'error');
+                                        addToast(`ยกเลิกรายการไม่สำเร็จ: ${err.message || err}`, 'error');
                                       } finally {
                                         setStatusUpdating(null);
                                       }
@@ -2586,7 +2579,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                                     </>
                                   ) : (
                                     <>
-                                      <i className="fa-solid fa-ban"></i> ยกเลิก Ticket แทน
+                                      <i className="fa-solid fa-ban"></i> ยกเลิกรายการแทน
                                     </>
                                   )}
                                 </button>
@@ -2602,7 +2595,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-light)', paddingBottom: 10 }}>
                     <i className="fa-solid fa-user-shield" style={{ color: 'var(--primary)', fontSize: 16 }}></i>
-                    <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>เจ้าหน้าที่ผู้รับผิดชอบดูแล</h2>
+                    <h2 style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>เจ้าหน้าที่ผู้รับผิดชอบ</h2>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 0' }}>
@@ -2612,7 +2605,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                         {detailTicket.assignedTo || 'รอมอบหมาย'}
                       </div>
                       <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                        {(!detailTicket.assignedTo || detailTicket.assignedTo === 'รอมอบหมาย') ? 'อยู่ระหว่างรอเจ้าหน้าที่รับเรื่องและมอบหมายงาน' : 'เจ้าหน้าที่ผู้ดูแลและแก้ไขตั๋วปัญหา'}
+                        {(!detailTicket.assignedTo || detailTicket.assignedTo === 'รอมอบหมาย') ? 'อยู่ระหว่างรอเจ้าหน้าที่รับเรื่องและมอบหมายงาน' : 'เจ้าหน้าที่ผู้ดูแลและช่วยเหลือ'}
                       </div>
                     </div>
                   </div>
@@ -2646,10 +2639,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
             {canApprove ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: 0 }}>
-                  Ticket นี้อยู่ในหมวดหมู่ที่ต้องการการอนุมัติก่อนดำเนินการ กรุณาป้อนข้อเสนอแนะหรือหมายเหตุ (ถ้ามี) แล้วเลือกดำเนินการ:
+                  รายการนี้ต้องได้รับการอนุมัติก่อนดำเนินการ กรุณาระบุความเห็นหรือหมายเหตุ (ถ้ามี) แล้วเลือกผลการพิจารณา:
                 </p>
                 <textarea
-                  placeholder="ป้อนความเห็นการอนุมัติ / เหตุผลในการปฏิเสธ (ไม่บังคับ)..."
+                  placeholder="ระบุความเห็นเพิ่มเติม หรือเหตุผลหากไม่อนุมัติ..."
                   value={approvalNote}
                   onChange={(e) => setApprovalNote(e.target.value)}
                   rows={2}
@@ -2697,13 +2690,13 @@ export default function TicketDetailModal({ ticket, onClose }) {
                       boxShadow: '0 2px 4px rgba(16,185,129,0.1)'
                     }}
                   >
-                    <i className="fa-solid fa-check"></i> อนุมัติ Ticket
+                    <i className="fa-solid fa-check"></i> อนุมัติคำขอ
                   </button>
                   <button
                     id="btn-reject-ticket"
                     onClick={async () => {
                       if (!approvalNote || !approvalNote.trim()) {
-                        addToast('กรุณาระบุเหตุผลในการปฏิเสธการขออนุมัติ', 'error');
+                        addToast('กรุณาระบุเหตุผลที่ไม่อนุมัติคำขอ', 'error');
                         return;
                       }
                       try {
@@ -2730,7 +2723,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
                       boxShadow: '0 2px 4px rgba(239,68,68,0.1)'
                     }}
                   >
-                    <i className="fa-solid fa-xmark"></i> ปฏิเสธ Ticket
+                    <i className="fa-solid fa-xmark"></i> ไม่อนุมัติ
                   </button>
                 </div>
               </div>
@@ -2747,7 +2740,7 @@ export default function TicketDetailModal({ ticket, onClose }) {
               }}>
                 <i className="fa-solid fa-clock-rotate-left" style={{ fontSize: 16 }}></i>
                 <div style={{ fontSize: 13, fontWeight: 600 }}>
-                  Ticket นี้ต้องการการพิจารณาอนุมัติจากหัวหน้าแผนกก่อนที่เจ้าหน้าที่จะเริ่มดำเนินการแก้ไข
+                  รายการนี้อยู่ระหว่างรอหัวหน้าแผนกพิจารณาอนุมัติก่อนเริ่มดำเนินการ
                 </div>
               </div>
             )}
@@ -2768,10 +2761,10 @@ export default function TicketDetailModal({ ticket, onClose }) {
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--danger)' }}>
                 <i className="fa-solid fa-circle-xmark" style={{ fontSize: 18 }}></i>
-                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>คำขอรับบริการนี้ถูกปฏิเสธแล้ว</h3>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 800 }}>คำขอนี้ไม่ได้รับการอนุมัติ</h3>
               </div>
               <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                ตั๋วปัญหานี้ได้รับการพิจารณาและมีผลการตัดสินคือ <strong>"ปฏิเสธ (Rejected)"</strong> ส่งผลให้การดำเนินการแก้ไขปัญหาของเจ้าหน้าที่ถูกระงับ
+                รายการแจ้งปัญหานี้ได้รับการพิจารณาแล้ว โดยมีผลการพิจารณาคือ <strong>"ไม่อนุมัติ"</strong> จึงไม่สามารถดำเนินการต่อได้
               </p>
               {detailTicket.approvalNote && (
                 <div style={{
@@ -2821,8 +2814,8 @@ export default function TicketDetailModal({ ticket, onClose }) {
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>ส่งต่อ Ticket ไปแผนกอื่น</h3>
-                <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>เปลี่ยนความรับผิดชอบ Ticket เพื่อแก้ไขปัญหาอย่างถูกจุด</p>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-primary)' }}>ส่งต่อเรื่องไปแผนกอื่น</h3>
+                <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-secondary)' }}>เลือกแผนกที่เกี่ยวข้องเพื่อให้เข้าช่วยเหลือได้ตรงจุด</p>
               </div>
               <button
                 onClick={() => {

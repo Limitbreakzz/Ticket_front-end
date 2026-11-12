@@ -38,17 +38,17 @@ export const NAV_CONFIG = {
     {
       section: 'เมนูหลัก',
       items: [
-        { id: 'dashboard',       icon: 'table-columns',        label: 'แดชบอร์ด' },
-        { id: 'create-ticket',   icon: 'circle-plus',          label: 'สร้าง Ticket' },
+        { id: 'dashboard',       icon: 'table-columns',        label: 'ภาพรวม' },
+        { id: 'create-ticket',   icon: 'circle-plus',          label: 'แจ้งปัญหา' },
       ],
     },
     {
-      section: 'งานของฉัน',
+      section: 'รายการแจ้งปัญหา',
       items: [
-        { id: 'my-own-tickets',  icon: 'user-check',           label: 'งานในการดูแลของฉัน' },
-        { id: 'track',           icon: 'user',                 label: 'Ticket ของฉัน' },
-        { id: 'my-sent-tickets', icon: 'paper-plane',          label: 'Ticket ที่แผนกเราส่งไป', badgeColor: 'blue' },
-        { id: 'all-dept-tickets',icon: 'building-user',        label: 'Ticket ทั้งหมดของแผนก', badgeColor: 'blue' },
+        { id: 'my-own-tickets',  icon: 'user-check',           label: 'งานที่ฉันรับผิดชอบ' },
+        { id: 'track',           icon: 'user',                 label: 'รายการที่ฉันแจ้ง' },
+        { id: 'my-sent-tickets', icon: 'paper-plane',          label: 'รายการที่ส่งไปแผนกอื่น', badgeColor: 'blue' },
+        { id: 'all-dept-tickets',icon: 'building-user',        label: 'รายการทั้งหมดของแผนก', badgeColor: 'blue' },
       ],
     },
   ],
@@ -56,26 +56,26 @@ export const NAV_CONFIG = {
     {
       section: 'เมนูหลัก',
       items: [
-        { id: 'dashboard',       icon: 'table-columns',        label: 'แดชบอร์ด' },
-        { id: 'create-ticket',   icon: 'circle-plus',          label: 'สร้าง Ticket' },
+        { id: 'dashboard',       icon: 'table-columns',        label: 'ภาพรวม' },
+        { id: 'create-ticket',   icon: 'circle-plus',          label: 'แจ้งปัญหา' },
       ],
     },
     {
-      section: 'งานของฉัน',
+      section: 'รายการแจ้งปัญหา',
       items: [
-        { id: 'my-own-tickets',  icon: 'user-check',           label: 'งานในการดูแลของฉัน' },
-        { id: 'track',           icon: 'user',                 label: 'Ticket ของฉัน' },
-        { id: 'my-sent-tickets', icon: 'paper-plane',          label: 'Ticket ที่แผนกเราส่งไป', badgeColor: 'blue' },
-        { id: 'all-dept-tickets',icon: 'building-user',        label: 'Ticket ทั้งหมดของแผนก', badgeColor: 'blue' },
-        { id: 'approval',        icon: 'clipboard-check',      label: 'รออนุมัติ' },
-        { id: 'escalated',       icon: 'triangle-exclamation', label: 'เร่งด่วน/วิกฤต' },
+        { id: 'my-own-tickets',  icon: 'user-check',           label: 'งานที่ฉันรับผิดชอบ' },
+        { id: 'track',           icon: 'user',                 label: 'รายการที่ฉันแจ้ง' },
+        { id: 'my-sent-tickets', icon: 'paper-plane',          label: 'รายการที่ส่งไปแผนกอื่น', badgeColor: 'blue' },
+        { id: 'all-dept-tickets',icon: 'building-user',        label: 'รายการทั้งหมดของแผนก', badgeColor: 'blue' },
+        { id: 'approval',        icon: 'clipboard-check',      label: 'รายการรออนุมัติ' },
+        { id: 'escalated',       icon: 'triangle-exclamation', label: 'งานด่วนมาก' },
       ],
     },
     {
-      section: 'รายงาน & ภาพรวมแผนก',
+      section: 'สรุปผลและเวลาทำงาน',
       items: [
-        { id: 'reports',         icon: 'chart-line',           label: 'รายงานผลงานประจำแผนก' },
-        { id: 'sla',             icon: 'clock',                label: 'ติดตาม SLA ประจำแผนก' },
+        { id: 'reports',         icon: 'chart-line',           label: 'สรุปผลงานแผนก' },
+        { id: 'sla',             icon: 'clock',                label: 'ติดตามเวลาทำงานแผนก' },
       ],
     },
   ],
@@ -83,26 +83,26 @@ export const NAV_CONFIG = {
     {
       section: 'เมนูหลัก',
       items: [
-        { id: 'dashboard',       icon: 'table-columns',        label: 'แดชบอร์ด' },
-        { id: 'create-ticket',   icon: 'circle-plus',          label: 'สร้าง Ticket' },
+        { id: 'dashboard',       icon: 'table-columns',        label: 'ภาพรวม' },
+        { id: 'create-ticket',   icon: 'circle-plus',          label: 'แจ้งปัญหา' },
       ],
     },
     {
-      section: 'งานของฉัน',
+      section: 'รายการแจ้งปัญหา',
       items: [
-        { id: 'my-own-tickets',  icon: 'user-check',           label: 'งานในการดูแลของฉัน' },
-        { id: 'track',           icon: 'user',                 label: 'Ticket ของฉัน' },
-        { id: 'all-tickets',     icon: 'layer-group',          label: 'Ticket ทั้งหมด', badgeColor: 'blue' },
-        { id: 'approval',        icon: 'clipboard-check',      label: 'รออนุมัติ' },
-        { id: 'escalated',       icon: 'triangle-exclamation', label: 'เร่งด่วน/วิกฤต' },
+        { id: 'my-own-tickets',  icon: 'user-check',           label: 'งานที่ฉันรับผิดชอบ' },
+        { id: 'track',           icon: 'user',                 label: 'รายการที่ฉันแจ้ง' },
+        { id: 'all-tickets',     icon: 'layer-group',          label: 'รายการแจ้งปัญหาทั้งหมด', badgeColor: 'blue' },
+        { id: 'approval',        icon: 'clipboard-check',      label: 'รายการรออนุมัติ' },
+        { id: 'escalated',       icon: 'triangle-exclamation', label: 'งานด่วนมาก' },
       ],
     },
     {
-      section: 'การควบคุมระบบ',
+      section: 'สรุปผลและตั้งค่าระบบ',
       items: [
-        { id: 'reports',         icon: 'chart-line',           label: 'รายงาน & วิเคราะห์' },
-        { id: 'sla',             icon: 'clock',                label: 'ติดตาม SLA' },
-        { id: 'settings',        icon: 'gear',                 label: 'ตั้งค่า Webhook' },
+        { id: 'reports',         icon: 'chart-line',           label: 'สรุปผลงานและสถิติ' },
+        { id: 'sla',             icon: 'clock',                label: 'ติดตามเวลาทำงาน' },
+        { id: 'settings',        icon: 'gear',                 label: 'ตั้งค่าแจ้งเตือน Discord' },
       ],
     },
   ],
@@ -148,14 +148,14 @@ export const URGENCY_LEVELS = [
 // STATUSES (Factory Context)
 export const STATUS_LABEL = {
   pending:      { label: 'รอดำเนินการ',    cls: 'status-pending',      icon: 'clock' },
-  progress:     { label: 'กำลังแก้ไข',     cls: 'status-progress',     icon: 'spinner' },
+  progress:     { label: 'กำลังดำเนินการ', cls: 'status-progress',     icon: 'spinner' },
   'wait-approve': { label: 'รออนุมัติ',    cls: 'status-wait-approve', icon: 'hourglass-half' },
   approved:     { label: 'อนุมัติแล้ว',    cls: 'status-approved',     icon: 'circle-check' },
-  rejected:     { label: 'ปฏิเสธ',         cls: 'status-rejected',     icon: 'circle-xmark' },
-  forwarded:    { label: 'ส่งต่อแผนก',     cls: 'status-forwarded',    icon: 'share-from-square' },
-  'wait-parts': { label: 'รออะไหล่/อุปกรณ์', cls: 'status-wait-parts', icon: 'box-open' },
-  resolved:     { label: 'แก้ไขเสร็จสิ้น', cls: 'status-resolved',    icon: 'circle-check' },
-  cancelled:    { label: 'ยกเลิก',          cls: 'status-cancelled',   icon: 'ban' },
+  rejected:     { label: 'ไม่อนุมัติ',     cls: 'status-rejected',     icon: 'circle-xmark' },
+  forwarded:    { label: 'ส่งต่อแผนกอื่น', cls: 'status-forwarded',    icon: 'share-from-square' },
+  'wait-parts': { label: 'รออะไหล่ / อุปกรณ์', cls: 'status-wait-parts', icon: 'box-open' },
+  resolved:     { label: 'แก้ไขแล้ว',     cls: 'status-resolved',     icon: 'circle-check' },
+  cancelled:    { label: 'ยกเลิกแล้ว',    cls: 'status-cancelled',    icon: 'ban' },
 };
 
 // DEPARTMENTS

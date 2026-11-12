@@ -27,7 +27,7 @@ export default function TicketFormModal({ onClose }) {
     receiverManagerId: '',
     receiverManagerName: '',
   });
-  const [file, setFile]       = useState(null);
+  const [files, setFiles]     = useState([]);
   const [fileErr, setFileErr] = useState('');
   const [drag, setDrag]       = useState(false);
   const [errors, setErrors]   = useState({});
@@ -89,23 +89,21 @@ export default function TicketFormModal({ onClose }) {
 
   const validate = () => {
     const e = {};
-    if (!form.subject.trim())     e.subject   = 'กรุณากรอกชื่อ Ticket';
-    if (!form.description.trim()) e.description = 'กรุณากรอกรายละเอียด';
-    if (!form.category)           e.category  = 'กรุณาเลือกหมวดหมู่';
-    if (!form.urgency)            e.urgency   = 'กรุณาเลือกระดับความเร่งด่วน';
+    if (!form.subject.trim())     e.subject   = 'กรุณาระบุเรื่องที่ต้องการแจ้ง';
+    if (!form.description.trim()) e.description = 'กรุณากรอกรายละเอียดเพิ่มเติม';
+    if (!form.category)           e.category  = 'กรุณาเลือกประเภทของปัญหาหรือบริการ';
+    if (!form.urgency)            e.urgency   = 'กรุณาเลือกระดับความสำคัญ';
     if (form.sendType === 'dept') {
       if (!form.department) {
-        e.department = 'กรุณาเลือกแผนก / ฝ่าย';
+        e.department = 'กรุณาเลือกแผนกที่ต้องการให้ช่วยเหลือ';
       } else if (userDeptName && form.department.toLowerCase() === userDeptName.toLowerCase()) {
-        e.department = 'ไม่สามารถส่ง Ticket แจ้งปัญหาไปยังแผนกของตนเองได้';
+        e.department = 'ไม่สามารถส่งเรื่องไปยังแผนกของตนเองได้';
       }
     } else {
-      if (!form.receiverManagerId) e.receiverManagerId = 'กรุณาเลือกหัวหน้างาน / Manager';
+      if (!form.receiverManagerId) e.receiverManagerId = 'กรุณาเลือกหัวหน้างานที่ต้องการส่งเรื่องถึง';
     }
     return e;
   };
-
-  const [files, setFiles]     = useState([]);
 
   const handleFiles = (incomingFiles) => {
     if (!incomingFiles || incomingFiles.length === 0) return;
@@ -176,8 +174,8 @@ export default function TicketFormModal({ onClose }) {
                 <i className="fa-solid fa-ticket" style={{ color: 'var(--primary)', fontSize: 18 }} aria-hidden="true"></i>
               </div>
               <div>
-                <h2 className="modal-title" id="form-modal-title">แจ้ง Ticket ใหม่</h2>
-                <p className="modal-subtitle">กรอกข้อมูลให้ครบถ้วน</p>
+                <h2 className="modal-title" id="form-modal-title">แจ้งปัญหา / ขอรับบริการ</h2>
+                <p className="modal-subtitle">กรอกรายละเอียดเพื่อให้เจ้าหน้าที่เข้าช่วยเหลือได้อย่างรวดเร็ว</p>
               </div>
             </div>
           </div>
@@ -194,12 +192,12 @@ export default function TicketFormModal({ onClose }) {
               <div className="form-group">
                 <label className="form-label">
                   <i className="fa-solid fa-heading" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                  ชื่อ Ticket <span>*</span>
+                  เรื่องที่ต้องการแจ้ง <span>*</span>
                 </label>
                 <input
                   id="form-subject"
                   className="form-input"
-                  placeholder="สรุปสั้น ๆ ว่าปัญหาคืออะไร..."
+                  placeholder="เช่น คอมพิวเตอร์เปิดไม่ติด, ขอสิทธิ์เข้าใช้โฟลเดอร์บัญชี..."
                   value={form.subject}
                   onChange={e => set('subject', e.target.value)}
                   maxLength={100}
@@ -218,7 +216,7 @@ export default function TicketFormModal({ onClose }) {
                 <div className="form-group">
                   <label className="form-label">
                     <i className="fa-solid fa-share" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                    ส่งไปให้ใคร <span>*</span>
+                    ต้องการส่งเรื่องไปที่ใด <span>*</span>
                   </label>
                   <div style={{
                     display: 'grid',
@@ -245,7 +243,7 @@ export default function TicketFormModal({ onClose }) {
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      แผนก / ฝ่าย
+                      แผนกที่รับผิดชอบ
                     </button>
                     <button
                       type="button"
@@ -263,7 +261,7 @@ export default function TicketFormModal({ onClose }) {
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      ส่งถึง Manager
+                      ส่งตรงถึงหัวหน้างาน
                     </button>
                   </div>
                 </div>
@@ -275,7 +273,7 @@ export default function TicketFormModal({ onClose }) {
                 <div className="form-group" style={{ position: 'relative' }} ref={deptDropdownRef}>
                   <label className="form-label">
                     <i className="fa-solid fa-building" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                    แผนก / ฝ่าย <span>*</span>
+                    เลือกแผนกที่ต้องการให้ช่วยเหลือ <span>*</span>
                   </label>
                   <div style={{ position: 'relative' }}>
                     <div 
@@ -298,7 +296,7 @@ export default function TicketFormModal({ onClose }) {
                       id="form-department-dropdown-trigger"
                     >
                       <span style={{ color: form.department ? 'var(--text-primary)' : 'var(--text-muted)' }}>
-                        {form.department || '-- เลือกแผนก / ฝ่าย --'}
+                        {form.department || '-- เลือกแผนกที่ต้องการส่งเรื่อง --'}
                       </span>
                       <i className="fa-solid fa-chevron-down" style={{ fontSize: 12, color: 'var(--text-muted)' }} aria-hidden="true"></i>
                     </div>
@@ -424,7 +422,7 @@ export default function TicketFormModal({ onClose }) {
                 <div className="form-group" style={{ position: 'relative' }} ref={managerDropdownRef}>
                   <label className="form-label">
                     <i className="fa-solid fa-user-tie" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                    ส่งถึง Manager <span>*</span>
+                    เลือกหัวหน้างานที่ต้องการส่งเรื่องถึง <span>*</span>
                   </label>
                   <div style={{ position: 'relative' }}>
                     <div 
@@ -447,7 +445,7 @@ export default function TicketFormModal({ onClose }) {
                       id="form-manager-dropdown-trigger"
                     >
                       <span style={{ color: form.receiverManagerId ? 'var(--text-primary)' : 'var(--text-muted)' }}>
-                        {form.receiverManagerName || '-- เลือก Manager --'}
+                        {form.receiverManagerName || '-- เลือกหัวหน้างาน --'}
                       </span>
                       <i className="fa-solid fa-chevron-down" style={{ fontSize: 12, color: 'var(--text-muted)' }} aria-hidden="true"></i>
                     </div>
@@ -477,7 +475,7 @@ export default function TicketFormModal({ onClose }) {
                         <input
                           type="text"
                           className="form-input"
-                          placeholder="พิมพ์เพื่อค้นหา Manager..."
+                          placeholder="พิมพ์เพื่อค้นหาหัวหน้างาน..."
                           value={managerSearch}
                           onChange={(e) => setManagerSearch(e.target.value)}
                           style={{ 
@@ -510,7 +508,7 @@ export default function TicketFormModal({ onClose }) {
                         {filteredManagers.length === 0 ? (
                           <div style={{ padding: '8px 12px', fontSize: 13, color: 'var(--text-muted)', textAlign: 'center' }}>
                             <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: 6 }} aria-hidden="true"></i>
-                            ไม่พบ Manager ที่ค้นหา
+                            ไม่พบรายชื่อที่ค้นหา
                           </div>
                         ) : (
                           filteredManagers.map(mgr => {
@@ -569,7 +567,7 @@ export default function TicketFormModal({ onClose }) {
               <div className="form-group">
                 <label className="form-label">
                   <i className="fa-solid fa-tags" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                  หมวดหมู่ <span>*</span>
+                  ประเภทของปัญหาหรือบริการ <span>*</span>
                 </label>
 
                 <div className="category-grid">
@@ -593,32 +591,29 @@ export default function TicketFormModal({ onClose }) {
                           gap: 8,
                           padding: '14px 8px',
                           borderRadius: 'var(--radius-lg)',
-                          border: `2px solid ${isActive ? theme.active : (isDark ? 'rgba(255, 255, 255, 0.1)' : theme.border)}`,
-                          background: isActive ? theme.active : (isDark ? '#172136' : theme.bg),
+                          border: `1.5px solid ${isActive ? theme.active : (isDark ? 'rgba(255, 255, 255, 0.1)' : 'var(--border-light)')}`,
+                          background: isActive ? `${theme.active}12` : (isDark ? '#172136' : 'var(--bg-card)'),
                           cursor: 'pointer',
-                          transition: 'all 0.18s cubic-bezier(0.4,0,0.2,1)',
+                          transition: 'all 0.18s cubic-bezier(0.22, 1, 0.36, 1)',
                           fontFamily: 'inherit',
-                          transform: isActive ? 'translateY(-2px)' : 'none',
-                          boxShadow: isActive ? `0 6px 18px ${theme.active}35` : 'none',
                         }}
                       >
                         {/* Icon circle */}
                         <div style={{
-                          width: 42, height: 42,
-                          borderRadius: '50%',
-                          background: isActive ? 'rgba(255,255,255,0.2)' : (isDark ? '#0f172a' : 'white'),
+                          width: 38, height: 38,
+                          borderRadius: 'var(--radius-md)',
+                          background: isActive ? theme.active : (isDark ? '#0f172a' : theme.bg),
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          boxShadow: isActive ? 'none' : '0 2px 6px rgba(0,0,0,0.08)',
                         }}>
                           <i className={`fa-solid fa-${cat.icon}`} style={{
-                              fontSize: 18,
-                              color: isActive ? '#fff' : (isDark ? theme.iconColor : theme.iconColor),
+                              fontSize: 16,
+                              color: isActive ? '#fff' : theme.iconColor,
                             }} aria-hidden="true"></i>
                         </div>
                         <span style={{
-                          fontSize: 11,
-                          fontWeight: 700,
-                          color: isActive ? '#fff' : 'var(--text-primary)',
+                          fontSize: 11.5,
+                          fontWeight: 600,
+                          color: isActive ? theme.active : 'var(--text-primary)',
                           textAlign: 'center',
                           lineHeight: 1.3,
                         }}>
@@ -642,7 +637,7 @@ export default function TicketFormModal({ onClose }) {
                 <div className="form-group">
                   <label className="form-label">
                     <i className="fa-solid fa-list-ul" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                    หมวดหมู่ย่อย
+                    ระบุหัวข้อย่อย (ถ้ามี)
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 8 }}>
                     {subOptions.map(sub => {
@@ -685,13 +680,13 @@ export default function TicketFormModal({ onClose }) {
               <div className="form-group">
                 <label className="form-label">
                   <i className="fa-solid fa-align-left" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                  รายละเอียด <span>*</span>
+                  รายละเอียดเพิ่มเติม <span>*</span>
                 </label>
                 <textarea
                   id="form-description"
                   className="form-textarea"
                   maxLength={250}
-                  placeholder="อธิบายปัญหาเพิ่มเติม เช่น เกิดขึ้นเมื่อไหร่ ขั้นตอนที่ทำก่อนเกิดปัญหา ข้อความ Error ที่แสดง..."
+                  placeholder="อธิบายอาการที่พบ เช่น เกิดขึ้นเมื่อไหร่ หรือข้อความแจ้งเตือนที่แสดงบนหน้าจอ..."
                   value={form.description}
                   onChange={e => set('description', e.target.value)}
                   rows={4}
@@ -718,7 +713,7 @@ export default function TicketFormModal({ onClose }) {
               <div className="form-group">
                 <label className="form-label">
                   <i className="fa-solid fa-gauge-high" style={{ marginRight: 6, color: 'var(--primary)' }} aria-hidden="true"></i>
-                  ระดับความเร่งด่วน <span>*</span>
+                  ระดับความสำคัญ <span>*</span>
                 </label>
                 <div className="urgency-grid">
                   {URGENCY_LEVELS.map(u => {
@@ -736,20 +731,18 @@ export default function TicketFormModal({ onClose }) {
                           gap: 6,
                           padding: '12px 8px',
                           borderRadius: 'var(--radius-lg)',
-                          border: `2px solid ${isActive ? u.color : (isDark ? 'rgba(255, 255, 255, 0.1)' : 'var(--border)')}`,
-                          background: isActive ? u.color : (isDark ? '#172136' : 'var(--bg-card)'),
+                          border: `1.5px solid ${isActive ? u.color : (isDark ? 'rgba(255, 255, 255, 0.1)' : 'var(--border-light)')}`,
+                          background: isActive ? `${u.color}12` : (isDark ? '#172136' : 'var(--bg-card)'),
                           cursor: 'pointer',
                           fontFamily: 'inherit',
-                          transition: 'all 0.18s ease',
-                          transform: isActive ? 'translateY(-2px)' : 'none',
-                          boxShadow: isActive ? `0 6px 16px ${u.color}40` : 'none',
+                          transition: 'all 0.18s cubic-bezier(0.22, 1, 0.36, 1)',
                         }}
                       >
                         <i className={`fa-solid fa-${u.icon}`} style={{
-                            fontSize: 20,
-                            color: isActive ? '#fff' : u.color,
+                            fontSize: 18,
+                            color: u.color,
                           }} aria-hidden="true"></i>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: isActive ? '#fff' : 'var(--text-primary)' }}>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: isActive ? u.color : 'var(--text-primary)' }}>
                           {u.label}
                         </span>
                       </button>
@@ -947,6 +940,13 @@ export default function TicketFormModal({ onClose }) {
                     </div>
                   </>
                 )}
+
+                {fileErr && (
+                  <span className="form-error" style={{ marginTop: 6, display: 'inline-flex', alignItems: 'center' }}>
+                    <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: 4 }} aria-hidden="true"></i>
+                    {fileErr}
+                  </span>
+                )}
               </div>
 
               {/* Creator info */}
@@ -1009,8 +1009,8 @@ export default function TicketFormModal({ onClose }) {
             </button>
             <button type="submit" className="btn btn-primary" id="submit-ticket-btn" disabled={submitting}>
               {submitting
-                ? <><i className="fa-solid fa-circle-notch fa-spin" style={{ marginRight: 6 }} aria-hidden="true"></i>กำลังส่ง...</>
-                : <><i className="fa-solid fa-paper-plane" style={{ marginRight: 6 }} aria-hidden="true"></i>ส่ง Ticket</>
+                ? <><i className="fa-solid fa-circle-notch fa-spin" style={{ marginRight: 6 }} aria-hidden="true"></i>กำลังส่งข้อมูล...</>
+                : <><i className="fa-solid fa-paper-plane" style={{ marginRight: 6 }} aria-hidden="true"></i>ส่งเรื่องแจ้งปัญหา</>
               }
             </button>
           </div>
@@ -1037,7 +1037,7 @@ export default function TicketFormModal({ onClose }) {
               <i className="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
             <div className="lightbox-filename">
-              {file?.name}
+              รูปภาพตัวอย่าง
             </div>
           </div>
         </div>

@@ -15,9 +15,8 @@ import {
   TicketsSkeleton, 
   ApprovalSkeleton, 
   SLASkeleton, 
-  ProfileSkeleton,
   ReportsSkeleton,
-  TableSkeleton
+  ProfileSkeleton,
 } from './components/PageSkeletons';
 
 import DashboardView  from './views/DashboardView';
@@ -73,7 +72,7 @@ function PlaceholderView({ title, icon }) {
 
 // Topbar
 function Topbar({ onCreateTicket }) {
-  const { role, activeNav, setActiveNav, notifications, clearAllNotifications, markNotifAsRead, openTicketDetail, currentUser, setShowMobileSidebar, theme, setTheme, logoutUser, setShowHelp } = useApp();
+  const { role, activeNav, setActiveNav, notifications, clearAllNotifications, markNotifAsRead, openTicketDetail, currentUser, theme, setTheme, logoutUser, setShowHelp, setShowMobileSidebar } = useApp();
   const info = ROLE_INFO[role];
   const userDeptName = 
     currentUser?.department?.name || 
@@ -95,12 +94,12 @@ function Topbar({ onCreateTicket }) {
       label: '',
       items: [
         {
-          name: 'แก้ไขโปรไฟล์',
+          name: 'ข้อมูลส่วนตัว',
           icon: <i className="fa-solid fa-user-gear" style={{ fontSize: 13.5, color: 'var(--primary)' }}></i>,
           onSelect: () => setActiveNav('profile')
         },
         {
-          name: 'คู่มือการใช้งาน (Help)',
+          name: 'คู่มือการใช้งานระบบ',
           icon: <i className="fa-regular fa-circle-question" style={{ fontSize: 13.5, color: 'var(--text-muted)' }}></i>,
           onSelect: () => setShowHelp(true)
         },
@@ -116,6 +115,30 @@ function Topbar({ onCreateTicket }) {
   return (
     <header className="topbar">
 
+      {/* Mobile / Tablet Menu Button (Drawer Trigger) */}
+      <button
+        type="button"
+        className="topbar-sidebar-toggle mobile-only"
+        onClick={() => setShowMobileSidebar(true)}
+        aria-label="เปิดเมนูหลัก"
+        style={{
+          width: 34,
+          height: 34,
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid var(--border-light)',
+          background: 'var(--bg-main)',
+          color: 'var(--text-secondary)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          flexShrink: 0,
+          marginRight: 6
+        }}
+      >
+        <i className="fa-solid fa-bars" style={{ fontSize: 14 }}></i>
+      </button>
+
       <div className="topbar-brand" onClick={() => setActiveNav('dashboard')} style={{ cursor: 'pointer' }}>
         <div className="topbar-logo-icon">
           <i className="fa-solid fa-ticket" style={{ color: '#fff' }} aria-hidden="true"></i>
@@ -125,35 +148,57 @@ function Topbar({ onCreateTicket }) {
       <div className="topbar-separator"></div>
 
       <div className="topbar-left" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        {activeNav !== 'dashboard' && (
-          <button
-            onClick={() => window.history.back()}
-            style={{
-              background: 'var(--bg-card)',
-              border: '1px solid var(--border-light)',
-              borderRadius: '50%',
-              width: 32,
-              height: 32,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text-secondary)',
-              cursor: 'pointer',
-              boxShadow: 'var(--shadow-sm)',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'var(--primary-pale)'; e.currentTarget.style.color = 'var(--primary)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-card)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
-            title="ย้อนกลับ"
-            className="topbar-back-btn"
-          >
-            <i className="fa-solid fa-arrow-left"></i>
-          </button>
-        )}
+        <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+          {activeNav !== 'dashboard' && (
+            <button
+              onClick={() => window.history.back()}
+              style={{
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-light)',
+                borderRadius: '50%',
+                width: 32,
+                height: 32,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--text-secondary)',
+                cursor: 'pointer',
+                boxShadow: 'var(--shadow-sm)',
+                transition: 'all 0.2s',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'var(--primary-pale)'; e.currentTarget.style.color = 'var(--primary)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-card)'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
+              title="ย้อนกลับ"
+              className="topbar-back-btn"
+            >
+              <i className="fa-solid fa-arrow-left"></i>
+            </button>
+          )}
+        </div>
         <Breadcrumbs />
       </div>
 
       <div className="topbar-actions">
+        {/* Quick Create Ticket Button (Desktop / Tablet) */}
+        <button
+          type="button"
+          onClick={onCreateTicket}
+          className="btn btn-primary desktop-only"
+          style={{
+            height: 36,
+            padding: '0 14px',
+            borderRadius: 'var(--radius-md)',
+            fontSize: 12.5,
+            fontWeight: 600,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 7,
+          }}
+        >
+          <i className="fa-solid fa-plus" style={{ fontSize: 11.5 }} />
+          <span>แจ้งปัญหา</span>
+        </button>
+
         {/* Notifications */}
         <div style={{ position: 'relative' }}>
           <button 
@@ -162,11 +207,11 @@ function Topbar({ onCreateTicket }) {
             onClick={() => setShowNotif(!showNotif)}
             style={{
               position: 'relative',
-              background: showNotif ? 'var(--bg-main)' : 'transparent',
-              border: '1px solid var(--border-light)',
+              background: showNotif ? 'var(--bg-main)' : 'var(--bg-card)',
+              border: '1px solid var(--border)',
               borderRadius: 'var(--radius-md)',
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -188,14 +233,13 @@ function Topbar({ onCreateTicket }) {
                   background: 'var(--danger, #ef4444)',
                   color: '#ffffff',
                   fontSize: 10,
-                  fontWeight: 800,
+                  fontWeight: 600,
+                  fontVariantNumeric: 'tabular-nums',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   border: '2px solid var(--bg-card)',
-                  boxShadow: '0 0 0 2px rgba(239, 68, 68, 0.25)',
                   lineHeight: 1,
-                  animation: 'pulseRed 2s infinite'
                 }}
               >
                 {unreadCount > 99 ? '99+' : unreadCount}
@@ -420,7 +464,7 @@ function CreateTicketRedirect({ onOpen, onRedirect }) {
 
 // Main router
 function MainContent() {
-  const { activeNav, setActiveNav, activeTicketId, closeTicketDetail, showCreateModal, setShowCreateModal, ticketsLoading } = useApp();
+  const { activeNav, setActiveNav, activeTicketId, closeTicketDetail, showCreateModal, setShowCreateModal, ticketsLoading, currentUser } = useApp();
   const { tickets } = useApp();
 
   // Reset scroll position to top when changing page views
@@ -453,13 +497,13 @@ function MainContent() {
 
       // ผู้ใช้สร้าง Ticket
       case 'my-own-tickets':
-        return <MyTicketsView defaultTab="my-assigned" titleOverride="งานในการดูแลของฉัน" />;
+        return <MyTicketsView defaultTab="my-assigned" titleOverride="งานที่ฉันรับผิดชอบ" />;
       case 'track':
-        return <MyTicketsView defaultTab="my-created" titleOverride="Ticket ของฉัน" />;
+        return <MyTicketsView defaultTab="my-created" titleOverride="รายการที่ฉันแจ้ง" />;
       case 'my-sent-tickets':
-        return <MyTicketsView defaultTab="outbound" titleOverride="Ticket ที่แผนกเราส่งไป" />;
+        return <MyTicketsView defaultTab="outbound" titleOverride="รายการที่ส่งไปแผนกอื่น" />;
       case 'all-dept-tickets':
-        return <MyTicketsView defaultTab="inbound" titleOverride="Ticket ทั้งหมดของแผนก" />;
+        return <MyTicketsView defaultTab="inbound" titleOverride="รายการทั้งหมดของแผนก" />;
 
       case 'create-ticket': {
         // Open the modal and redirect to my-tickets (track)
@@ -472,14 +516,14 @@ function MainContent() {
 
       // Admin
       case 'all-tickets':
-        return <MyTicketsView defaultTab="inbound" titleOverride="Ticket ทั้งหมด" />;
+        return <MyTicketsView defaultTab="inbound" titleOverride="รายการแจ้งปัญหาทั้งหมด" />;
 
       case 'escalated':
         return (
           <MyTicketsView
             defaultTab="inbound"
             filterOverride={tickets.filter(t => ['high', 'critical'].includes(t.urgency) && !['closed', 'resolved'].includes(t.status))}
-            titleOverride="รายการ Ticket เร่งด่วน / วิกฤต"
+            titleOverride="รายการงานด่วนมาก"
           />
         );
 
@@ -490,18 +534,16 @@ function MainContent() {
 
       // Profile View
       case 'profile':
+        if (!currentUser) return <ProfileSkeleton />;
         return <ProfileView />;
 
       // SLA
       case 'sla': {
-        // If on mobile layout, render unified SettingsView
         const isMobile = window.innerWidth <= 768;
         return isMobile ? (
           <SettingsView defaultActiveTab="sla" />
         ) : (
-          <div className="view-container">
-            <SLAView />
-          </div>
+          <SLAView />
         );
       }
 
@@ -511,9 +553,7 @@ function MainContent() {
         return isMobile ? (
           <SettingsView defaultActiveTab="reports" />
         ) : (
-          <div className="view-container">
-            <ReportsView />
-          </div>
+          <ReportsView />
         );
       }
       
@@ -530,12 +570,60 @@ function MainContent() {
   return (
     <>
       <Topbar onCreateTicket={() => setShowCreateModal(true)} />
-      <main className="page-content">
-          <AnimatePresence mode="wait">
-            <PageTransition key={activeNav}>
-              {renderView()}
-            </PageTransition>
-          </AnimatePresence>
+      <main className="page-content" style={{ position: 'relative' }}>
+          {/* Subtle Watermark Branding Identity Layer (Matching Login View) */}
+          <div className="app-watermark-container" aria-hidden="true" style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+            <img 
+              src="/icon.png" 
+              alt="" 
+              style={{ 
+                position: 'absolute', 
+                top: '-80px', 
+                right: '-100px', 
+                width: 480, 
+                height: 480, 
+                opacity: 0.045, 
+                filter: 'grayscale(100%)',
+                transform: 'rotate(15deg)'
+              }} 
+            />
+            <img 
+              src="/icon.png" 
+              alt="" 
+              style={{ 
+                position: 'absolute', 
+                bottom: '-120px', 
+                left: '-80px', 
+                width: 540, 
+                height: 540, 
+                opacity: 0.04, 
+                filter: 'grayscale(100%)',
+                transform: 'rotate(-10deg)'
+              }} 
+            />
+            <img 
+              src="/icon.png" 
+              alt="" 
+              style={{ 
+                position: 'absolute', 
+                top: '45%', 
+                right: '8%', 
+                width: 320, 
+                height: 320, 
+                opacity: 0.03, 
+                filter: 'grayscale(100%)',
+                transform: 'rotate(-25deg)'
+              }} 
+            />
+          </div>
+
+          <div style={{ position: 'relative', zIndex: 1, minHeight: '100%' }}>
+            <AnimatePresence mode="wait">
+              <PageTransition key={activeNav}>
+                {renderView()}
+              </PageTransition>
+            </AnimatePresence>
+          </div>
           {activeTicketId && <TicketDetailModal ticket={{ id: activeTicketId }} onClose={closeTicketDetail} />}
       </main>
       {showCreateModal && <TicketFormModal onClose={() => setShowCreateModal(false)} />}
@@ -580,7 +668,7 @@ function GlobalConfirmModal() {
 
   useEffect(() => {
     if (globalConfirm) {
-      setInputValue('');
+      Promise.resolve().then(() => setInputValue(''));
     }
   }, [globalConfirm]);
 
@@ -624,7 +712,7 @@ function GlobalConfirmModal() {
             <i className={globalConfirm.dangerConfirm ? "fa-solid fa-triangle-exclamation" : "fa-solid fa-circle-question"}></i>
           </div>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: 'var(--text-primary)' }}>
               {globalConfirm.title}
             </h3>
           </div>

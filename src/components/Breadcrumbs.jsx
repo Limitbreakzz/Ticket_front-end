@@ -3,14 +3,14 @@ import { useApp } from '../context/AppContext';
 import { NAV_CONFIG } from '../data/mockData';
 
 const FALLBACK_REGISTRY = {
-  profile: { section: 'ข้อมูลผู้ใช้', label: 'โปรไฟล์', icon: 'user' },
-  'create-ticket': { section: 'การดำเนินการ', label: 'แจ้ง Ticket ใหม่', icon: 'ticket' },
-  escalated: { section: 'การจัดการ', label: 'เร่งด่วน / Line Stop', icon: 'triangle-exclamation' },
+  profile: { section: 'ข้อมูลผู้ใช้', label: 'ข้อมูลส่วนตัว', icon: 'user' },
+  'create-ticket': { section: 'การดำเนินการ', label: 'แจ้งปัญหา', icon: 'ticket' },
+  escalated: { section: 'การจัดการ', label: 'งานด่วนมาก', icon: 'triangle-exclamation' },
   assign: { section: 'การจัดการ', label: 'มอบหมายงาน', icon: 'user-plus' },
   'approved-history': { section: 'การอนุมัติ', label: 'ประวัติการอนุมัติ', icon: 'clock-rotate-left' },
-  reports: { section: 'วิเคราะห์', label: 'รายงาน & วิเคราะห์', icon: 'chart-line' },
-  sla: { section: 'วิเคราะห์', label: 'ติดตามกำหนดเวลา (SLA)', icon: 'clock' },
-  settings: { section: 'วิเคราะห์', label: 'ตั้งค่าระบบ', icon: 'gear' },
+  reports: { section: 'สรุปผล', label: 'สรุปผลงานและสถิติ', icon: 'chart-line' },
+  sla: { section: 'สรุปผล', label: 'ติดตามเวลาทำงาน', icon: 'clock' },
+  settings: { section: 'ตั้งค่า', label: 'ตั้งค่าแจ้งเตือน Discord', icon: 'gear' },
   faq: { section: 'อื่น ๆ', label: 'คำถามที่พบบ่อย', icon: 'circle-question' },
 };
 
@@ -18,7 +18,7 @@ export default function Breadcrumbs() {
   const { role, activeNav, setActiveNav, activeTicketId } = useApp();
 
   // Always start with home/dashboard
-  const trail = [{ label: 'หน้าหลัก', icon: 'house', activeNav: 'dashboard' }];
+  const trail = [{ label: 'ภาพรวม', icon: 'house', activeNav: 'dashboard' }];
 
   if (activeNav !== 'dashboard') {
     // 1. Try to find in current role's NAV_CONFIG

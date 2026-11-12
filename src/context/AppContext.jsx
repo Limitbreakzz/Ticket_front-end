@@ -631,11 +631,11 @@ export function AppProvider({ children }) {
   const createTicket = useCallback(async (data, file, files = []) => {
     try {
       const newTicket = await api.createTicket(data, file, files);
-      addToast(`สร้าง Ticket ${newTicket.id} สำเร็จ!`, 'success');
+      addToast(`ส่งเรื่องแจ้งปัญหา #${newTicket.id.substring(0, 8)} เรียบร้อยแล้ว`, 'success');
       await loadData(false, true); // Force-refresh so new ticket appears instantly
       return newTicket;
     } catch (err) {
-      addToast(`สร้าง Ticket ล้มเหลว: ${err.message}`, 'error');
+      addToast(`ไม่สามารถส่งเรื่องได้: ${err.message}`, 'error');
       throw err;
     }
   }, [addToast, loadData]);
@@ -652,20 +652,20 @@ export function AppProvider({ children }) {
       if (approved) {
         await api.updateTicketStatus(id, 'progress', 'เริ่มดำเนินการหลังจากได้รับอนุมัติ');
       }
-      addToast(approved ? 'อนุมัติ Ticket เรียบร้อย — เปลี่ยนสถานะเป็น เริ่มดำเนินการ แล้ว' : 'ปฏิเสธ Ticket แล้ว', approved ? 'success' : 'error');
+      addToast(approved ? 'อนุมัติคำขอเรียบร้อยแล้ว — เปลี่ยนสถานะเป็น กำลังดำเนินการ' : 'ไม่อนุมัติคำขอนี้แล้ว', approved ? 'success' : 'error');
       await loadData(false, true); // Force-refresh after mutation
     } catch (err) {
-      addToast(`ดำเนินการล้มเหลว: ${err.message}`, 'error');
+      addToast(`ดำเนินการไม่สำเร็จ: ${err.message}`, 'error');
     }
   }, [addToast, loadData]);
 
   const assignTicket = useCallback(async (id, assigneeId) => {
     try {
       await api.assignTicket(id, assigneeId);
-      addToast('มอบหมาย Ticket สำเร็จ!', 'success');
+      addToast('อัปเดตผู้รับผิดชอบเรียบร้อยแล้ว', 'success');
       await loadData(false, true); // Force-refresh after mutation
     } catch (err) {
-      addToast(`มอบหมายล้มเหลว: ${err.message}`, 'error');
+      addToast(`ไม่สามารถอัปเดตผู้รับผิดชอบได้: ${err.message}`, 'error');
     }
   }, [addToast, loadData]);
 
@@ -677,10 +677,10 @@ export function AppProvider({ children }) {
       // Update cache
       sessionStorage.setItem('cached_user', JSON.stringify(updatedUser));
       
-      addToast('อัปเดตโปรไฟล์สำเร็จ!', 'success');
+      addToast('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว', 'success');
       return updatedUser;
     } catch (err) {
-      addToast(`อัปเดตโปรไฟล์ล้มเหลว: ${err.message}`, 'error');
+      addToast(`ไม่สามารถบันทึกข้อมูลส่วนตัวได้: ${err.message}`, 'error');
       throw err;
     }
   }, [addToast]);

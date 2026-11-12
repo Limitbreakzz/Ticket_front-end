@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ReportsView from './ReportsView';
 import SLAView from './SLAView';
 import ApprovalView from './ApprovalView';
+import { WebhookListSkeleton } from '../components/PageSkeletons';
 
 function CustomDropdown({ icon, label, value, onChange, options, placeholder, direction, inline }) {
   const [open, setOpen] = useState(false);
@@ -22,7 +23,9 @@ function CustomDropdown({ icon, label, value, onChange, options, placeholder, di
   }, []);
 
   useEffect(() => {
-    if (!open) setSearchQuery('');
+    if (!open) {
+      Promise.resolve().then(() => setSearchQuery(''));
+    }
   }, [open]);
 
   const selected = options.find(o => o.value === value);
@@ -188,7 +191,7 @@ export default function SettingsView({ defaultActiveTab }) {
 
   useEffect(() => {
     if (defaultActiveTab) {
-      setActiveTab(defaultActiveTab);
+      Promise.resolve().then(() => setActiveTab(defaultActiveTab));
     }
   }, [defaultActiveTab]);
 
@@ -258,7 +261,7 @@ export default function SettingsView({ defaultActiveTab }) {
     } finally {
       if (showLoading) setLoading(false);
     }
-  }, [addToast]);
+  }, [addToast, role]);
 
   useEffect(() => {
     if (role !== 'admin') return;
@@ -298,7 +301,7 @@ export default function SettingsView({ defaultActiveTab }) {
     return () => {
       active = false;
     };
-  }, [addToast]);
+  }, [addToast, role]);
 
   const [editingWebhook, setEditingWebhook] = useState(null);
   const [editingForm, setEditingForm] = useState({
@@ -419,7 +422,7 @@ export default function SettingsView({ defaultActiveTab }) {
     setTestingId(id);
     try {
       await api.testWebhook(id);
-      addToast('ส่ง Webhook ทดสอบสำเร็จ! กรุณาตรวจสอบผลการส่งในช่องทางที่รับข้อมูล', 'success');
+      addToast('ส่ง Webhook ทดสอบสำเร็จ กรุณาตรวจสอบผลการส่งในช่องทางที่รับข้อมูล', 'success');
       // Start cooldown after successful send
       setCooldowns(prev => ({ ...prev, [id]: COOLDOWN_SEC }));
     } catch (err) {
@@ -439,63 +442,34 @@ export default function SettingsView({ defaultActiveTab }) {
     ...(role === 'admin' ? [{ value: 'webhooks', label: 'ตั้งค่า Webhook', icon: 'fa-gear' }] : [])
   ];
 
+  const activeWebhooksCount = webhooks.filter(w => w.isActive).length;
+
   return (
-    <div className="view-container" style={{
-      maxWidth: 1200,
-      margin: '0 auto',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 24,
-      padding: isMobile ? '12px 12px 36px 12px' : '24px',
-      width: '100%',
-      boxSizing: 'border-box'
-    }}>
-      
-      {/* Integrated Admin Navigation Tabs */}
+    <div className="view-container">
+      {/* Integrated Admin Navigation Tabs (Mobile) */}
       {tabOptions.length > 1 && (
-        <div 
-          className="mobile-only"
-          style={{
-            display: 'flex',
-            background: 'rgba(15,23,42,0.03)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '4px',
-            border: '1px solid var(--border-light)',
-            gap: '4px',
-            overflowX: 'auto',
-            WebkitOverflowScrolling: 'touch'
-          }}
+        <div
+          className="mobile-only segmented-tab-bar"
+          style={{ width: '100%', display: 'flex' }}
         >
           {tabOptions.map(tab => {
             const active = activeTab === tab.value;
-          return (
-            <button
-              key={tab.value}
-              onClick={() => {
-                setActiveTab(tab.value);
-                setShowAddForm(false);
-              }}
-              style={{
-                flex: 1,
-                padding: '8px 12px',
-                borderRadius: 'var(--radius-md)',
-                border: 'none',
-                background: active ? 'var(--bg-card)' : 'transparent',
-                color: active ? 'var(--primary)' : 'var(--text-muted)',
-                fontSize: '12px',
-                fontWeight: active ? 800 : 600,
-                textAlign: 'center',
-                cursor: 'pointer',
-                boxShadow: active ? 'var(--shadow-sm)' : 'none',
-                transition: 'all 0.2s ease',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => {
+                  setActiveTab(tab.value);
+                  setShowAddForm(false);
+                }}
+                className={`segmented-tab-btn ${active ? 'active' : ''}`}
+                style={{ flex: 1 }}
+              >
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
       )}
 
       {/* Render sub-views */}
@@ -519,51 +493,68 @@ export default function SettingsView({ defaultActiveTab }) {
         )}
 
         {activeTab === 'webhooks' && (
-          <motion.div key="webhooks" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }} style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {/* Title */}
-            <div style={{ 
-              display: 'flex', 
-              justifyContent: 'space-between', 
-              alignItems: 'center',
-              marginTop: isMobile ? '8px' : '0'
-            }}>
-              <div>
-                <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', margin: 4 }}>
-                  ตั้งค่า Discord Webhook
-                </h2>
-                <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4, lineHeight: 1.4, margin: 4 }}>
-                  ตั้งค่าและเชื่อมโยงส่งแจ้งเตือนงานไปยังห้องสนทนา Discord
-                </p>
+          <motion.div key="webhooks" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }} style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {/* Unified Enterprise Page Header Bar */}
+            <div className="page-header-bar">
+              <div className="page-header-main">
+                <div className="page-header-icon" style={{ background: 'rgba(88, 101, 242, 0.12)', color: '#5865F2', borderColor: 'rgba(88, 101, 242, 0.25)' }}>
+                  <i className="fa-brands fa-discord" aria-hidden="true" />
+                </div>
+                <div className="page-header-copy">
+                  <div className="page-header-title-row">
+                    <h1 className="page-header-title">ตั้งค่าระบบแจ้งเตือน Discord Webhook</h1>
+                    <span style={{
+                      background: 'var(--success-pale)',
+                      color: 'var(--success)',
+                      border: '1px solid rgba(16, 185, 129, 0.25)',
+                      padding: '2px 8px',
+                      borderRadius: 'var(--radius-sm)',
+                      fontSize: 11,
+                      fontWeight: 600,
+                      fontVariantNumeric: 'tabular-nums'
+                    }}>
+                      เปิดใช้งาน {activeWebhooksCount}/{webhooks.length} ช่องทาง
+                    </span>
+                  </div>
+                  <p className="page-header-subtitle">
+                    เชื่อมโยงและส่งการแจ้งเตือนอัตโนมัติไปยังห้องสนทนา Discord ของแต่ละแผนกเมื่อมีคำขอแจ้งซ่อมใหม่หรืออัปเดตสถานะ
+                  </p>
+                </div>
+              </div>
+
+              <div className="page-header-actions">
+                <button
+                  type="button"
+                  onClick={() => setShowAddForm(true)}
+                  className="btn btn-primary"
+                  style={{ height: 36, padding: '0 14px', fontSize: 12.5, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 7 }}
+                >
+                  <i className="fa-solid fa-plus" style={{ fontSize: 11 }} />
+                  <span>เพิ่ม Webhook ใหม่</span>
+                </button>
               </div>
             </div>
 
-            <div className="settings-grid">
+            <div className="settings-grid" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.45fr 1fr', gap: 20, alignItems: 'start' }}>
               {/* Webhooks list Card */}
-              <div className="settings-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                  <div className="section-title" style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                    <i className="fa-brands fa-discord" style={{ color: '#5865F2', fontSize: 18, marginTop: 2 }}></i>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <span>การแจ้งเตือนผ่าน Discord</span>
+              <div className="settings-card" style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', padding: 20, boxShadow: 'var(--shadow-sm)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid var(--border-light)' }}>
+                  <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <i className="fa-brands fa-discord" style={{ color: '#5865F2', fontSize: 18 }}></i>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--text-primary)' }}>รายการเชื่อมต่อ Discord Webhook</span>
                       <span style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 500 }}>
-                        ({webhooks.length} รายการ)
+                        คลิกที่รายการเพื่อดู Webhook URL และจัดการสถานะ
                       </span>
                     </div>
                   </div>
-                  <button 
-                    onClick={() => setShowAddForm(true)} 
-                    className="btn btn-primary btn-sm"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
-                  >
-                    <i className="fa-solid fa-plus"></i> เพิ่ม Webhook
-                  </button>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11.5, fontWeight: 600, color: 'var(--text-secondary)', background: 'var(--bg-main)', padding: '2px 8px', borderRadius: 6, border: '1px solid var(--border-light)' }}>
+                    {webhooks.length} รายการ
+                  </span>
                 </div>
 
               {loading ? (
-                <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-                  <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 24, marginBottom: 8 }}></i>
-                  <div>กำลังโหลดข้อมูล Webhook...</div>
-                </div>
+                <WebhookListSkeleton count={3} />
               ) : webhooks.length === 0 ? (
                 <div className="empty-state">
                   <i className="fa-solid fa-link-slash" style={{ fontSize: 32, color: 'var(--text-muted)', opacity: 0.5, display: 'block', marginBottom: 8 }}></i>
@@ -612,7 +603,7 @@ export default function SettingsView({ defaultActiveTab }) {
                             flex: 1,
                             minWidth: 0
                           }}>
-                            <div style={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: 14.5, lineHeight: 1.3 }}>{wh.name}</div>
+                            <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 14, lineHeight: 1.3 }}>{wh.name}</div>
                             <div style={{
                               display: 'flex',
                               alignItems: 'center',
@@ -620,10 +611,10 @@ export default function SettingsView({ defaultActiveTab }) {
                               flexWrap: 'wrap'
                             }}>
                               <span style={{
-                                fontSize: 10,
+                                fontSize: 10.5,
                                 padding: '2px 8px',
-                                borderRadius: 10,
-                                fontWeight: 700,
+                                borderRadius: 'var(--radius-sm)',
+                                fontWeight: 600,
                                 background: wh.isActive ? 'var(--success-pale)' : 'rgba(0,0,0,0.08)',
                                 color: wh.isActive ? 'var(--success)' : 'var(--text-muted)',
                                 whiteSpace: 'nowrap'
@@ -641,10 +632,10 @@ export default function SettingsView({ defaultActiveTab }) {
                                 )}
                               </span>
                               <span style={{
-                                fontSize: 10,
+                                fontSize: 10.5,
                                 padding: '2px 8px',
-                                borderRadius: 10,
-                                fontWeight: 700,
+                                borderRadius: 'var(--radius-sm)',
+                                fontWeight: 600,
                                 background: 'rgba(59,130,246,0.1)',
                                 color: 'var(--primary)',
                                 whiteSpace: 'nowrap'
@@ -653,10 +644,10 @@ export default function SettingsView({ defaultActiveTab }) {
                               </span>
                               {wh.allowPrivateTickets && (
                                 <span style={{
-                                  fontSize: 10,
+                                  fontSize: 10.5,
                                   padding: '2px 8px',
-                                  borderRadius: 10,
-                                  fontWeight: 700,
+                                  borderRadius: 'var(--radius-sm)',
+                                  fontWeight: 600,
                                   background: 'var(--critical-pale)',
                                   color: 'var(--critical)',
                                   whiteSpace: 'nowrap'
@@ -820,6 +811,144 @@ export default function SettingsView({ defaultActiveTab }) {
                   })}
                 </div>
               )}
+            </div>
+
+            {/* Right Column: Discord Integration Guide & Operational Status */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className="settings-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div className="settings-card-header" style={{ paddingBottom: 14, borderBottom: '1px solid var(--border-light)' }}>
+                  <div className="settings-card-icon" style={{ background: 'var(--primary-pale)', color: 'var(--primary)' }}>
+                    <i className="fa-solid fa-shield-halved"></i>
+                  </div>
+                  <div>
+                    <div className="settings-card-title">สถานะการเชื่อมต่อ & ความปลอดภัย</div>
+                    <div className="settings-card-sub">สรุปการทำงานของระบบแจ้งเตือนอัตโนมัติ</div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                  <div style={{
+                    padding: '14px 16px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-light)',
+                  }}>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
+                      เปิดใช้งาน
+                    </div>
+                    <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--success)', fontVariantNumeric: 'tabular-nums' }}>
+                      {activeWebhooksCount}
+                    </div>
+                  </div>
+                  <div style={{
+                    padding: '14px 16px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-light)',
+                  }}>
+                    <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 4 }}>
+                      หยุดชั่วคราว
+                    </div>
+                    <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                      {Math.max(0, webhooks.length - activeWebhooksCount)}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'var(--primary-pale)',
+                  border: '1px solid rgba(37, 99, 235, 0.2)',
+                  fontSize: 12.5,
+                  color: 'var(--text-primary)',
+                  lineHeight: 1.55,
+                  display: 'flex',
+                  gap: 10,
+                  alignItems: 'flex-start',
+                }}>
+                  <i className="fa-solid fa-lock" style={{ color: 'var(--primary)', marginTop: 3 }}></i>
+                  <div>
+                    <strong>การคุ้มครองข้อมูลรายการส่วนตัว:</strong> รายการที่ผู้แจ้งระบุเป็น <em>รายการส่วนตัว (ถึงหัวหน้างาน)</em> จะส่งแจ้งเตือนเฉพาะผู้รับผิดชอบโดยตรง และจะไม่ถูกส่งออกไปยังห้อง Discord สาธารณะ
+                  </div>
+                </div>
+              </div>
+
+              <div className="settings-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div className="settings-card-header" style={{ paddingBottom: 14, borderBottom: '1px solid var(--border-light)' }}>
+                  <div className="settings-card-icon" style={{ background: 'rgba(88, 101, 242, 0.12)', color: '#5865F2' }}>
+                    <i className="fa-solid fa-book-open"></i>
+                  </div>
+                  <div>
+                    <div className="settings-card-title">ขั้นตอนการตั้งค่า Discord Webhook</div>
+                    <div className="settings-card-sub">คู่มือการเชื่อมต่อแจ้งเตือนเข้าสู่ห้องแชทของแผนก</div>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {[
+                    {
+                      step: '01',
+                      title: 'สร้าง Webhook ใน Discord Channel',
+                      desc: 'ไปที่ Edit Channel → Integrations → Webhooks แล้วคลิกปุ่ม New Webhook',
+                    },
+                    {
+                      step: '02',
+                      title: 'คัดลอก Webhook URL',
+                      desc: 'ตั้งชื่อ Bot สำหรับแจ้งเตือน เลือกห้องที่ต้องการ และกด Copy Webhook URL',
+                    },
+                    {
+                      step: '03',
+                      title: 'ผูกแผนกและเงื่อนไขการแจ้งเตือน',
+                      desc: 'กดปุ่ม "+ เพิ่มการแจ้งเตือน" เลือกแผนกเป้าหมาย และเหตุการณ์ที่ต้องการให้ระบบส่งข้อความ',
+                    },
+                    {
+                      step: '04',
+                      title: 'กดปุ่ม "ทดสอบ Webhook"',
+                      desc: 'ตรวจสอบว่าข้อความทดสอบจากระบบแสดงผลในห้อง Discord ของทีมได้อย่างถูกต้อง',
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.step}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        gap: 12,
+                        padding: '10px 12px',
+                        borderRadius: 'var(--radius-md)',
+                        background: 'var(--bg-subtle)',
+                        border: '1px solid var(--border-light)',
+                      }}
+                    >
+                      <span style={{
+                        width: 26,
+                        height: 26,
+                        borderRadius: 6,
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border)',
+                        color: 'var(--primary)',
+                        fontSize: 11,
+                        fontWeight: 800,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                        fontVariantNumeric: 'tabular-nums',
+                      }}>
+                        {item.step}
+                      </span>
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 2 }}>
+                          {item.title}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+                          {item.desc}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {/* Edit Webhook form Modal */}
@@ -1032,10 +1161,10 @@ export default function SettingsView({ defaultActiveTab }) {
                       >
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, pointerEvents: 'none' }}>
                           <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>
-                             อนุญาต Private Ticket
+                             แจ้งเตือนรายการส่วนตัวลง Discord
                           </span>
                           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                            อนุญาตให้แจ้งเตือน Ticket ที่ส่งหา Manager ลงกลุ่ม Discord
+                            อนุญาตให้แจ้งเตือนรายการที่ส่งหาหัวหน้างานลงกลุ่ม Discord
                           </span>
                         </div>
                         

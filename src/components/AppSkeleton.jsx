@@ -83,136 +83,244 @@ export default function AppSkeleton() {
         </header>
 
         {/* Page Content View Skeleton */}
-        <main className="page-content">
-          <div className="view-container" style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <main className="page-content" style={{ position: 'relative' }}>
+          {/* Subtle Watermark Branding Identity Layer (Matching Login View & App.jsx) */}
+          <div className="app-watermark-container" aria-hidden="true" style={{ position: 'fixed', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+            <img 
+              src="/icon.png" 
+              alt="" 
+              style={{ 
+                position: 'absolute', 
+                top: '-80px', 
+                right: '-100px', 
+                width: 480, 
+                height: 480, 
+                opacity: 0.045, 
+                filter: 'grayscale(100%)',
+                transform: 'rotate(15deg)'
+              }} 
+            />
+            <img 
+              src="/icon.png" 
+              alt="" 
+              style={{ 
+                position: 'absolute', 
+                bottom: '-120px', 
+                left: '-80px', 
+                width: 540, 
+                height: 540, 
+                opacity: 0.04, 
+                filter: 'grayscale(100%)',
+                transform: 'rotate(-10deg)'
+              }} 
+            />
+            <img 
+              src="/icon.png" 
+              alt="" 
+              style={{ 
+                position: 'absolute', 
+                top: '45%', 
+                right: '8%', 
+                width: 320, 
+                height: 320, 
+                opacity: 0.03, 
+                filter: 'grayscale(100%)',
+                transform: 'rotate(-25deg)'
+              }} 
+            />
+          </div>
+
+          <div style={{ position: 'relative', zIndex: 1, minHeight: '100%' }}>
+            <div className="view-container" aria-busy="true" aria-label="กำลังโหลดข้อมูลระบบ">
             
-            {/* Hero / Greeting Section Skeleton */}
-            <div className="hero-section" style={{ position: 'relative', overflow: 'hidden', minHeight: '136px', background: 'linear-gradient(135deg, #0b1329 0%, #1e1b4b 100%)', display: 'flex', alignItems: 'center', padding: '24px' }}>
-              <div style={{ zIndex: 1, position: 'relative', display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
-                <div className="skeleton-shimmer" style={{ maxWidth: '100%', width: '220px', height: '18px', borderRadius: '12px', background: 'rgba(255,255,255,0.06)' }} />
-                <div className="skeleton-shimmer" style={{ maxWidth: '100%', width: '160px', height: '28px', borderRadius: '6px', background: 'rgba(255,255,255,0.1)' }} />
-                <div className="skeleton-shimmer" style={{ maxWidth: '100%', width: '320px', height: '14px', borderRadius: '4px', background: 'rgba(255,255,255,0.06)' }} />
+            {/* Unified Enterprise Page Header Bar Skeleton */}
+            <div className="page-header-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 12, flexShrink: 0 }} />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 170, height: 20, borderRadius: 4 }} />
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 64, height: 18, borderRadius: 4 }} />
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 90, height: 18, borderRadius: 4 }} />
+                  </div>
+                  <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 280, height: 12, borderRadius: 4 }} />
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 120, height: 36, borderRadius: 8 }} />
+                <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 150, height: 36, borderRadius: 8 }} />
               </div>
             </div>
 
-            {/* KPI Cards Grid Skeleton */}
-            <div className="dashboard-summary-grid">
+            {/* 4-Card Enterprise KPI Grid Skeleton */}
+            <div className="enterprise-kpi-grid">
               {[1, 2, 3, 4].map(i => (
-                <div key={i} className="kpi-card" style={{ padding: '20px 24px', background: 'var(--bg-card)', border: '1px solid var(--border-light)', borderRadius: 'var(--radius-xl)', minHeight: '120px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                    <div className="skeleton-shimmer" style={{ maxWidth: '50%', width: '80px', height: '12px', borderRadius: '3px' }} />
-                    <div className="skeleton-shimmer" style={{ width: '38px', height: '38px', borderRadius: '10px' }} />
+                <div key={i} className="enterprise-kpi-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: 124 }}>
+                  <div className="enterprise-kpi-top">
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: '55%', height: 13, borderRadius: 4 }} />
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 10 }} />
                   </div>
-                  <div className="skeleton-shimmer" style={{ width: '50px', height: '30px', borderRadius: '4px' }} />
+                  <div style={{ margin: '10px 0' }}>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 8 }}>
+                      <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 50, height: 26, borderRadius: 4 }} />
+                      <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 35, height: 12, borderRadius: 3 }} />
+                    </div>
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: '100%', height: 4, borderRadius: 999 }} />
+                  </div>
+                  <div className="enterprise-kpi-footer" style={{ borderTop: '1px solid var(--border-light)', paddingTop: 8, marginTop: 4 }}>
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: '45%', height: 11, borderRadius: 3 }} />
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: '30%', height: 11, borderRadius: 3 }} />
+                  </div>
                 </div>
               ))}
             </div>
 
             {/* Main Split Layout Section Skeleton */}
-            <div className="dashboard-main-grid" style={{ gap: 24 }}>
-              {/* Left Side: Department Tickets Table */}
-              <div className="dashboard-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                  <div>
-                    <div className="skeleton-shimmer" style={{ width: '120px', height: '16px', borderRadius: '4px', marginBottom: '6px' }} />
-                    <div className="skeleton-shimmer" style={{ width: '220px', height: '10px', borderRadius: '3px' }} />
-                  </div>
-                  <div className="skeleton-shimmer" style={{ width: '70px', height: '20px', borderRadius: '10px' }} />
-                </div>
-
-                {/* Table for Desktop */}
-                <div className="table-responsive-wrapper desktop-only">
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr style={{ background: 'var(--bg-main)' }}>
-                        <th style={{ padding: '12px 24px' }}>
-                          <div className="skeleton-shimmer" style={{ width: '40px', height: '12px', borderRadius: '3px' }} />
-                        </th>
-                        <th style={{ padding: '12px' }}>
-                          <div className="skeleton-shimmer" style={{ width: '80px', height: '12px', borderRadius: '3px' }} />
-                        </th>
-                        <th style={{ padding: '12px' }}>
-                          <div className="skeleton-shimmer" style={{ width: '60px', height: '12px', borderRadius: '3px' }} />
-                        </th>
-                        <th style={{ padding: '12px 24px' }}>
-                          <div className="skeleton-shimmer" style={{ width: '50px', height: '12px', borderRadius: '3px' }} />
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[1, 2, 3, 4].map(i => (
-                        <tr key={i} style={{ borderBottom: '1px solid var(--border-light)' }}>
-                          <td style={{ padding: '16px 24px' }}>
-                            <div className="skeleton-shimmer" style={{ width: '50px', height: '12px', borderRadius: '3px' }} />
-                          </td>
-                          <td style={{ padding: '16px 12px' }}>
-                            <div className="skeleton-shimmer" style={{ width: '160px', height: '12px', borderRadius: '3px' }} />
-                          </td>
-                          <td style={{ padding: '16px 12px' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <div className="skeleton-shimmer" style={{ width: '18px', height: '18px', borderRadius: '50%' }} />
-                              <div className="skeleton-shimmer" style={{ width: '70px', height: '12px', borderRadius: '3px' }} />
-                            </div>
-                          </td>
-                          <td style={{ padding: '16px 24px' }}>
-                            <div className="skeleton-shimmer" style={{ width: '60px', height: '18px', borderRadius: '10px' }} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Feed rows for Mobile */}
-                <div className="dashboard-feed-wrapper mobile-only" style={{ display: 'flex', flexDirection: 'column' }}>
-                  {[1, 2, 3].map(i => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 12px', borderBottom: '1px solid var(--border-light)' }}>
-                      <div className="skeleton-shimmer" style={{ width: '34px', height: '34px', borderRadius: '10px' }} />
-                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <div style={{ display: 'flex', gap: '8px' }}>
-                          <div className="skeleton-shimmer" style={{ width: '50px', height: '10px', borderRadius: '3px' }} />
-                          <div className="skeleton-shimmer" style={{ width: '80px', height: '10px', borderRadius: '3px' }} />
-                        </div>
-                        <div className="skeleton-shimmer" style={{ width: '150px', height: '12px', borderRadius: '3px' }} />
-                      </div>
-                      <div className="skeleton-shimmer" style={{ width: '50px', height: '16px', borderRadius: '8px' }} />
+            <div className="dashboard-main-grid" style={{ gap: 20 }}>
+              {/* Left Column Stack */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {/* Left Side: Department Tickets Table */}
+                <div className="dashboard-card">
+                  <div className="dashboard-card-header" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 22, height: 22, borderRadius: 6 }} />
+                      <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 140, height: 16, borderRadius: 4 }} />
                     </div>
-                  ))}
+                    <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 75, height: 24, borderRadius: 6 }} />
+                  </div>
+
+                  {/* Table for Desktop */}
+                  <div className="table-responsive-wrapper desktop-only">
+                    <table className="dashboard-table" style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed' }}>
+                      <colgroup>
+                        <col style={{ width: 90 }} />
+                        <col style={{ width: 'auto' }} />
+                        <col style={{ width: 85 }} />
+                        <col style={{ width: 130 }} />
+                        <col style={{ width: 105 }} />
+                        <col style={{ width: 105 }} />
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <th style={{ padding: '12px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 45, height: 12, borderRadius: 3 }} /></th>
+                          <th style={{ padding: '12px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 120, height: 12, borderRadius: 3 }} /></th>
+                          <th style={{ padding: '12px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 60, height: 12, borderRadius: 3 }} /></th>
+                          <th style={{ padding: '12px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 70, height: 12, borderRadius: 3 }} /></th>
+                          <th style={{ padding: '12px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 80, height: 12, borderRadius: 3 }} /></th>
+                          <th style={{ padding: '12px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 55, height: 12, borderRadius: 3 }} /></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {[1, 2, 3, 4, 5].map(i => (
+                          <tr key={i} style={{ borderBottom: '1px solid var(--border-light)' }}>
+                            <td style={{ padding: '14px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 65, height: 13, borderRadius: 3 }} /></td>
+                            <td style={{ padding: '14px 16px' }}>
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                                <div className="skeleton-shimmer" aria-hidden="true" style={{ width: '85%', height: 14, borderRadius: 3 }} />
+                                <div className="skeleton-shimmer" aria-hidden="true" style={{ width: '50%', height: 11, borderRadius: 3 }} />
+                              </div>
+                            </td>
+                            <td style={{ padding: '14px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 50, height: 18, borderRadius: 5 }} /></td>
+                            <td style={{ padding: '14px 16px' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                                <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 22, height: 22, borderRadius: '50%' }} />
+                                <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 70, height: 12, borderRadius: 3 }} />
+                              </div>
+                            </td>
+                            <td style={{ padding: '14px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 70, height: 18, borderRadius: 6 }} /></td>
+                            <td style={{ padding: '14px 16px' }}><div className="skeleton-shimmer" aria-hidden="true" style={{ width: 65, height: 18, borderRadius: 6 }} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Feed rows for Mobile */}
+                  <div className="dashboard-feed-wrapper mobile-only" style={{ display: 'flex', flexDirection: 'column' }}>
+                    {[1, 2, 3].map(i => (
+                      <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderBottom: '1px solid var(--border-light)' }}>
+                        <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 34, height: 34, borderRadius: 8, flexShrink: 0 }} />
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <div style={{ display: 'flex', gap: 8 }}>
+                            <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 50, height: 11, borderRadius: 3 }} />
+                            <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 80, height: 11, borderRadius: 3 }} />
+                          </div>
+                          <div className="skeleton-shimmer" aria-hidden="true" style={{ width: '80%', height: 13, borderRadius: 3 }} />
+                        </div>
+                        <div className="skeleton-shimmer" aria-hidden="true" style={{ width: 50, height: 18, borderRadius: 6 }} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Category Breakdown Strip Skeleton */}
+                <div className="dashboard-card">
+                  <div className="dashboard-card-header" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="skeleton-shimmer" style={{ width: 160, height: 16, borderRadius: 4 }} />
+                    <div className="skeleton-shimmer" style={{ width: 90, height: 12, borderRadius: 3 }} />
+                  </div>
+                  <div style={{ padding: '16px 20px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12 }}>
+                    {[1, 2, 3, 4, 5, 6].map(i => (
+                      <div key={i} style={{ background: 'var(--bg-main)', border: '1px solid var(--border-light)', borderRadius: 10, padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <div className="skeleton-shimmer" style={{ width: 70, height: 12, borderRadius: 3 }} />
+                          <div className="skeleton-shimmer" style={{ width: 24, height: 12, borderRadius: 3 }} />
+                        </div>
+                        <div className="skeleton-shimmer" style={{ width: '100%', height: 4, borderRadius: 999 }} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Right Side: Recent Tickets Feed */}
-              <div className="dashboard-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                  <div>
-                    <div className="skeleton-shimmer" style={{ width: '100px', height: '16px', borderRadius: '4px', marginBottom: '6px' }} />
-                    <div className="skeleton-shimmer" style={{ width: '140px', height: '10px', borderRadius: '3px' }} />
+              {/* Right Column Stack: SLA Health + Recent Tickets */}
+              <div className="dashboard-right-stack" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                {/* SLA Health Mini Grid Skeleton */}
+                <div className="dashboard-card">
+                  <div className="dashboard-card-header" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="skeleton-shimmer" style={{ width: 150, height: 16, borderRadius: 4 }} />
+                    <div className="skeleton-shimmer" style={{ width: 80, height: 22, borderRadius: 6 }} />
                   </div>
-                  <div className="skeleton-shimmer" style={{ width: '70px', height: '20px', borderRadius: '10px' }} />
+                  <div style={{ padding: '16px 20px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+                    {[1, 2, 3].map(i => (
+                      <div key={i} style={{ borderRadius: 10, border: '1px solid var(--border-light)', padding: 12, display: 'flex', flexDirection: 'column', gap: 6, background: 'var(--bg-main)' }}>
+                        <div className="skeleton-shimmer" style={{ width: '80%', height: 11, borderRadius: 3 }} />
+                        <div className="skeleton-shimmer" style={{ width: 35, height: 22, borderRadius: 4 }} />
+                        <div className="skeleton-shimmer" style={{ width: '60%', height: 10, borderRadius: 3 }} />
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="dashboard-feed-wrapper" style={{ display: 'flex', flexDirection: 'column' }}>
-                  {[1, 2, 3, 4].map(i => (
-                    <div key={i} className="feed-item-row" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div className="skeleton-shimmer" style={{ width: '34px', height: '34px', borderRadius: '10px' }} />
-                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <div className="skeleton-shimmer" style={{ width: '50px', height: '10px', borderRadius: '3px' }} />
-                            <div className="skeleton-shimmer" style={{ width: '60px', height: '10px', borderRadius: '3px' }} />
+                {/* Recent Tickets Feed Skeleton */}
+                <div className="dashboard-card">
+                  <div className="dashboard-card-header" style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div className="skeleton-shimmer" style={{ width: 140, height: 16, borderRadius: 4 }} />
+                    <div className="skeleton-shimmer" style={{ width: 60, height: 18, borderRadius: 6 }} />
+                  </div>
+
+                  <div className="dashboard-feed-wrapper" style={{ display: 'flex', flexDirection: 'column' }}>
+                    {[1, 2, 3, 4, 5].map(i => (
+                      <div key={i} className="feed-item-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderBottom: '1px solid var(--border-light)' }}>
+                        <div className="skeleton-shimmer" style={{ width: 34, height: 34, borderRadius: 8, flexShrink: 0 }} />
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div className="skeleton-shimmer" style={{ width: 75, height: 11, borderRadius: 3 }} />
+                            <div className="skeleton-shimmer" style={{ width: 45, height: 11, borderRadius: 3 }} />
                           </div>
-                          <div className="skeleton-shimmer" style={{ width: '40px', height: '10px', borderRadius: '3px' }} />
+                          <div className="skeleton-shimmer" style={{ width: '85%', height: 13, borderRadius: 3 }} />
                         </div>
-                        <div className="skeleton-shimmer" style={{ width: '160px', height: '12px', borderRadius: '3px' }} />
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
 
           </div>
-        </main>
+        </div>
+      </main>
       </div>
 
       {/* Bottom Navigation Skeleton (hidden on desktop via css) */}

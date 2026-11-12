@@ -28,10 +28,11 @@ function CustomDropdown({ id, icon, label, value, onChange, options, placeholder
         onClick={() => setOpen(p => !p)}
         style={{
           width: '100%',
+          height: 38,
           display: 'flex',
           alignItems: 'center',
           gap: 8,
-          padding: '10px 14px',
+          padding: '0 12px',
           borderRadius: 'var(--radius-md)',
           border: `1.5px solid ${isActive ? 'var(--primary)' : 'var(--border-light)'}`,
           background: isActive ? 'var(--primary-pale)' : 'var(--bg-card)',
@@ -95,7 +96,7 @@ function CustomDropdown({ id, icon, label, value, onChange, options, placeholder
           background: 'var(--bg-card)',
           border: '1.5px solid var(--border-light)',
           borderRadius: 'var(--radius-lg)',
-          boxShadow: '0 8px 32px rgba(37,99,235,0.13), 0 2px 8px rgba(37,99,235,0.08)',
+          boxShadow: 'var(--shadow-lg)',
           zIndex: 1000,
           overflow: 'hidden',
           minWidth: '100%',
@@ -322,10 +323,6 @@ function MobileCustomSelect({ value, onChange, options, placeholder, icon }) {
 function TableAvatar({ name, avatarUrl }) {
   const [imageError, setImageError] = useState(false);
 
-  useEffect(() => {
-    setImageError(false);
-  }, [avatarUrl]);
-
   const initials = name ? name.trim().charAt(0).toUpperCase() : 'U';
 
   return (
@@ -346,6 +343,7 @@ function TableAvatar({ name, avatarUrl }) {
     }}>
       {name && name !== 'รอมอบหมาย' && avatarUrl && !imageError ? (
         <img 
+          key={avatarUrl}
           src={avatarUrl} 
           alt="avatar" 
           style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
@@ -363,7 +361,6 @@ function TableAvatar({ name, avatarUrl }) {
 }
 
 export default function TicketTable({ tickets, title = 'รายการ Ticket', filterPreset = null, showPersonalToggle = false }) {
-  console.log("TicketTable rendering, showPersonalToggle:", showPersonalToggle);
   const { openTicketDetail, activeNav } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState(filterPreset || '');
@@ -377,7 +374,6 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
   const [showMobileFilterModal, setShowMobileFilterModal] = useState(false);
 
   const dataSectionRef = useRef(null);
-  const isMounted = useRef(false);
 
   useEffect(() => {
     if (pageInput !== String(currentPage)) {
@@ -506,21 +502,21 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
 
   const getUrgencyBadge = (urgency) => {
     const map = {
-      low:      { label: 'ต่ำ',        bg: 'rgba(16,185,129,0.15)',  color: '#059669', border: 'rgba(16,185,129,0.4)',  icon: 'circle-check' },
-      medium:   { label: 'ปานกลาง', bg: 'rgba(245,158,11,0.15)',  color: '#b45309', border: 'rgba(245,158,11,0.4)',  icon: 'circle-minus' },
-      high:     { label: 'สูง',        bg: 'rgba(239,68,68,0.15)',   color: '#dc2626', border: 'rgba(239,68,68,0.4)',   icon: 'circle-exclamation' },
-      critical: { label: 'วิกฤต',      bg: 'rgba(124,58,237,0.15)', color: '#7c3aed', border: 'rgba(124,58,237,0.4)', icon: 'triangle-exclamation' },
+      low:      { label: 'ต่ำ',        bg: 'rgba(16,185,129,0.12)',  color: '#059669', border: 'rgba(16,185,129,0.3)',  icon: 'circle-check' },
+      medium:   { label: 'ปานกลาง', bg: 'rgba(245,158,11,0.12)',  color: '#b45309', border: 'rgba(245,158,11,0.3)',  icon: 'circle-minus' },
+      high:     { label: 'สูง',        bg: 'rgba(239,68,68,0.12)',   color: '#dc2626', border: 'rgba(239,68,68,0.3)',   icon: 'circle-exclamation' },
+      critical: { label: 'วิกฤต',      bg: 'rgba(124,58,237,0.12)', color: '#7c3aed', border: 'rgba(124,58,237,0.3)', icon: 'triangle-exclamation' },
     };
     const cfg = map[urgency] || map.medium;
     return (
       <span style={{
         background: cfg.bg,
         color: cfg.color,
-        border: `1.5px solid ${cfg.border}`,
-        padding: '4px 10px',
-        borderRadius: 20,
+        border: `1px solid ${cfg.border}`,
+        padding: '3px 8px',
+        borderRadius: 'var(--radius-sm)',
         fontSize: 11,
-        fontWeight: 800,
+        fontWeight: 600,
         display: 'inline-flex',
         alignItems: 'center',
         gap: 5,
@@ -536,52 +532,164 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
     <div ref={dataSectionRef}>
       {/* DESKTOP ONLY LAYOUT */}
       <div className="desktop-only-layout">
-        <div className="table-card" style={{ border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
-          {/* Redesigned Premium Toolbar */}
-          <div className="table-toolbar" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '20px 24px', borderBottom: '1px solid var(--border-light)' }}>
+        <div className="table-card" style={{ border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)', overflow: 'hidden' }}>
+          {/* Redesigned Clean Enterprise Toolbar (Unslop) */}
+          <div className="table-toolbar" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '16px 20px', borderBottom: '1px solid var(--border-light)', background: 'var(--bg-subtle, var(--bg-card))' }}>
             
-            {/* Title and Count */}
-            <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-              <span style={{ fontWeight: 800, fontSize: 16, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <i className="fa-solid fa-paper-plane" style={{ color: 'var(--primary)' }}></i>
-                {title}
-              </span>
-              <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 8 }}>
-                ({filtered.length} รายการ)
-              </span>
+            {/* Row 1: Left Scope Identity, Right View Toggles */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, width: '100%' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <i className="fa-solid fa-table-list" style={{ color: 'var(--primary)', fontSize: 13.5 }}></i>
+                  {title}
+                </span>
+                <span style={{
+                  fontSize: 11.5,
+                  color: 'var(--primary)',
+                  background: 'var(--primary-pale)',
+                  padding: '3px 9px',
+                  borderRadius: 'var(--radius-sm)',
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-mono)',
+                  fontVariantNumeric: 'tabular-nums'
+                }}>
+                  {filtered.length} รายการ
+                </span>
+              </div>
+
+              {/* View Switches (Stable Right Align) */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => { setHideCompleted(!hideCompleted); setCurrentPage(1); }}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    padding: 0,
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    outline: 'none',
+                    userSelect: 'none',
+                    flexWrap: 'nowrap'
+                  }}
+                >
+                  <span style={{
+                    position: 'relative',
+                    width: 38,
+                    height: 20,
+                    background: hideCompleted ? 'var(--primary)' : '#cbd5e1',
+                    borderRadius: 20,
+                    transition: 'background 0.22s cubic-bezier(0.4, 0, 0.2, 1)',
+                    display: 'inline-block',
+                    flexShrink: 0
+                  }}>
+                    <span style={{
+                      position: 'absolute',
+                      top: 2,
+                      left: hideCompleted ? 20 : 2,
+                      width: 16,
+                      height: 16,
+                      borderRadius: '50%',
+                      background: '#ffffff',
+                      boxShadow: '0 1px 2px rgba(0,0,0,0.2)',
+                      transition: 'left 0.22s cubic-bezier(0.4, 0, 0.2, 1)'
+                    }} />
+                  </span>
+                  <span style={{
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    color: 'var(--text-secondary)',
+                    whiteSpace: 'nowrap'
+                  }}>
+                    ซ่อนรายการที่เสร็จแล้ว
+                  </span>
+                </button>
+
+                {showPersonalToggle && (
+                  <button
+                    type="button"
+                    onClick={() => { setPersonalFilter(!personalFilter); setCurrentPage(1); }}
+                    style={{
+                      background: personalFilter ? 'rgba(225, 29, 72, 0.08)' : 'var(--bg-card)',
+                      border: personalFilter ? '1px solid #e11d48' : '1px solid var(--border-light)',
+                      padding: '0 12px',
+                      borderRadius: 'var(--radius-md)',
+                      cursor: 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 7,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: personalFilter ? '#e11d48' : 'var(--text-secondary)',
+                      transition: 'var(--transition)',
+                      outline: 'none',
+                      userSelect: 'none',
+                      height: '32px',
+                    }}
+                  >
+                    <i className={personalFilter ? "fa-solid fa-lock" : "fa-solid fa-lock-open"} style={{ fontSize: 10.5, color: personalFilter ? '#e11d48' : 'var(--text-muted)' }} />
+                    <span>รายการส่วนตัว</span>
+                    <span style={{
+                      background: personalFilter ? '#e11d48' : 'var(--bg-subtle, var(--bg-main))',
+                      color: personalFilter ? '#ffffff' : 'var(--text-secondary)',
+                      fontSize: 10.5,
+                      fontWeight: 700,
+                      padding: '1px 6px',
+                      borderRadius: 'var(--radius-sm)',
+                      fontFamily: 'var(--font-mono)'
+                    }}>
+                      {personalTicketsCount}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
 
-            {/* Search Input */}
-            <div className="topbar-search" style={{
-              width: '100%',
-              minWidth: '100%',
-              background: 'var(--bg-main)',
-              border: '1.5px solid var(--border-light)',
-              borderRadius: 'var(--radius-md)',
-              padding: '10px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10
-            }}>
-              <span className="topbar-search-icon" style={{ fontSize: 15, color: 'var(--text-muted)' }}>
-                <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-              </span>
-              <input
-                placeholder="ค้นหา Ticket ID, หัวข้อ, หรือผู้แจ้ง..."
-                value={search}
-                onChange={handleSearchChange}
-                id="ticket-search"
-                style={{ fontSize: 13.5, background: 'transparent', border: 'none', outline: 'none', width: '100%', color: 'var(--text-primary)' }}
-              />
-            </div>
-
-            {/* Filters Row — Custom Dropdowns */}
+            {/* Row 2: Search Input + Filter Dropdowns in a unified grid with Integrated Clear Action */}
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gridTemplateColumns: activeNav !== 'escalated' 
+                ? 'minmax(240px, 1.4fr) repeat(3, minmax(160px, 1fr)) 120px' 
+                : 'minmax(260px, 1.6fr) repeat(2, minmax(180px, 1fr)) 120px',
               gap: 10,
-              width: '100%'
+              width: '100%',
+              alignItems: 'center'
             }}>
+              <div className="topbar-search" style={{
+                width: '100%',
+                minWidth: 0,
+                height: 38,
+                background: 'var(--bg-card)',
+                border: '1.5px solid var(--border-light)',
+                borderRadius: 'var(--radius-md)',
+                padding: '0 12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8
+              }}>
+                <span className="topbar-search-icon" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+                  <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                </span>
+                <input
+                  placeholder="ค้นหารหัสอ้างอิง, เรื่องที่แจ้ง, ชื่อผู้แจ้ง หรือแผนก..."
+                  value={search}
+                  onChange={handleSearchChange}
+                  id="ticket-search"
+                  style={{ fontSize: 13, background: 'transparent', border: 'none', outline: 'none', width: '100%', color: 'var(--text-primary)' }}
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => { setSearch(''); setCurrentPage(1); }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, padding: 2 }}
+                  >
+                    <i className="fa-solid fa-xmark" />
+                  </button>
+                )}
+              </div>
+
               <CustomDropdown
                 id="status-filter"
                 icon="bars-staggered"
@@ -591,15 +699,15 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                 placeholder="ทุกสถานะ"
                 options={Object.entries(STATUS_LABEL).map(([k, v]) => {
                   const statusColorMap = {
-                    pending: 'rgb(71, 85, 105)',
-                    progress: 'rgb(37, 99, 235)',
-                    'wait-approve': 'rgb(217, 119, 6)',
-                    approved: 'rgb(16, 185, 129)',
-                    rejected: 'rgb(239, 68, 68)',
-                    forwarded: 'rgb(124, 58, 237)',
-                    'wait-parts': 'rgb(180, 83, 9)',
-                    resolved: 'rgb(16, 185, 129)',
-                    cancelled: 'rgb(239, 68, 68)',
+                    pending: 'var(--status-pending)',
+                    progress: 'var(--status-progress)',
+                    'wait-approve': 'var(--status-approve)',
+                    approved: 'var(--status-approved)',
+                    rejected: 'var(--status-rejected)',
+                    forwarded: 'var(--status-forwarded)',
+                    'wait-parts': 'var(--status-parts)',
+                    resolved: 'var(--status-resolved)',
+                    cancelled: 'var(--status-cancelled)',
                   };
                   return {
                     value: k,
@@ -613,15 +721,15 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                 <CustomDropdown
                   id="urgency-filter"
                   icon="circle-exclamation"
-                  label="ความเร่งด่วน"
+                  label="ความสำคัญ"
                   value={urgencyFilter}
                   onChange={(v) => { setUrgencyFilter(v); setCurrentPage(1); }}
                   placeholder="ทุกระดับ"
                   options={[
-                    { value: 'low',      label: 'ต่ำ',        dot: 'rgb(16,185,129)',  icon: 'circle-check',         iconColor: 'rgb(16,185,129)' },
-                    { value: 'medium',   label: 'ปานกลาง', dot: 'rgb(245,158,11)', icon: 'circle-minus',         iconColor: 'rgb(245,158,11)' },
-                    { value: 'high',     label: 'สูง',       dot: 'rgb(239,68,68)',   icon: 'circle-exclamation',   iconColor: 'rgb(239,68,68)' },
-                    { value: 'critical', label: 'วิกฤต',      dot: 'rgb(124,58,237)', icon: 'triangle-exclamation', iconColor: 'rgb(124,58,237)' },
+                    { value: 'low',      label: 'ต่ำ',        dot: 'var(--urgency-low)',      icon: 'circle-check',         iconColor: 'var(--urgency-low)' },
+                    { value: 'medium',   label: 'ปานกลาง', dot: 'var(--urgency-medium)',   icon: 'circle-minus',         iconColor: 'var(--urgency-medium)' },
+                    { value: 'high',     label: 'สูง',       dot: 'var(--urgency-high)',     icon: 'circle-exclamation',   iconColor: 'var(--urgency-high)' },
+                    { value: 'critical', label: 'วิกฤต',      dot: 'var(--urgency-critical)', icon: 'triangle-exclamation', iconColor: 'var(--urgency-critical)' },
                   ]}
                 />
               )}
@@ -648,165 +756,35 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                   };
                 })}
               />
-            </div>
 
-            {/* Controls Row: Hide Completed Checkbox & Clear Filters */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, width: '100%', marginTop: 4 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-                <button
-                  type="button"
-                  onClick={() => { setHideCompleted(!hideCompleted); setCurrentPage(1); }}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    outline: 'none',
-                    userSelect: 'none',
-                    flexWrap: 'nowrap'
-                  }}
-                >
-                  {/* Switch track */}
-                  <span style={{
-                    position: 'relative',
-                    width: 44,
-                    height: 24,
-                    background: hideCompleted ? 'var(--primary)' : '#cbd5e1',
-                    borderRadius: 24,
-                    transition: 'background 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-                    display: 'inline-block',
-                    flexShrink: 0
-                  }}>
-                    {/* Switch knob */}
-                    <span style={{
-                      position: 'absolute',
-                      top: 3,
-                      left: hideCompleted ? 23 : 3,
-                      width: 18,
-                      height: 18,
-                      borderRadius: '50%',
-                      background: '#ffffff',
-                      boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
-                      transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
-                    }} />
-                  </span>
-                  <span style={{
-                    fontSize: 13.5,
-                    fontWeight: 700,
-                    color: 'var(--text-primary)',
-                    transition: 'color 0.2s ease',
-                    whiteSpace: 'nowrap'
-                  }}>
-                    ซ่อนเคสที่สำเร็จ / ปิดแล้ว / ยกเลิก
-                  </span>
-                </button>
-
-                {showPersonalToggle && (
-                  <button
-                    type="button"
-                    onClick={() => { setPersonalFilter(!personalFilter); setCurrentPage(1); }}
-                    onMouseEnter={(e) => {
-                      if (!personalFilter) {
-                        e.currentTarget.style.borderColor = '#e11d48';
-                        e.currentTarget.style.background = 'rgba(225, 29, 72, 0.02)';
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!personalFilter) {
-                        e.currentTarget.style.borderColor = 'var(--border-strong)';
-                        e.currentTarget.style.background = 'var(--bg-card)';
-                      }
-                    }}
-                    style={{
-                      background: personalFilter 
-                        ? 'rgba(225, 29, 72, 0.05)' 
-                        : 'var(--bg-card)',
-                      border: personalFilter 
-                        ? '1.5px solid #e11d48' 
-                        : '1.5px dashed var(--border-strong)',
-                      padding: '8px 16px',
-                      borderRadius: '10px',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: personalFilter ? '#e11d48' : 'var(--text-secondary)',
-                      transition: 'all 0.2s ease-in-out',
-                      outline: 'none',
-                      userSelect: 'none',
-                      height: '38px',
-                      position: 'relative',
-                    }}
-                  >
-                    {/* Left Accent line on active */}
-                    {personalFilter && (
-                      <span style={{
-                        position: 'absolute',
-                        left: 0,
-                        top: '20%',
-                        bottom: '20%',
-                        width: '3.5px',
-                        background: '#e11d48',
-                        borderRadius: '0 4px 4px 0'
-                      }} />
-                    )}
-                    <i 
-                      className={personalFilter ? "fa-solid fa-lock" : "fa-solid fa-lock-open"} 
-                      style={{ 
-                        fontSize: 11, 
-                        color: personalFilter ? '#e11d48' : 'var(--text-muted)',
-                        transition: 'all 0.2s'
-                      }} 
-                    />
-                    <span>แสดงเฉพาะ Ticket ส่วนตัว</span>
-                    <span style={{
-                      background: personalFilter ? '#e11d48' : 'var(--bg-main)',
-                      color: personalFilter ? '#ffffff' : 'var(--text-secondary)',
-                      fontSize: 10.5,
-                      fontWeight: 800,
-                      padding: '2px 7px',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      minWidth: '18px',
-                      height: '16px',
-                      border: personalFilter ? 'none' : '1px solid var(--border-light)',
-                      transition: 'all 0.2s'
-                    }}>
-                      {personalTicketsCount}
-                    </span>
-                  </button>
-                )}
-              </div>
-
-              {(statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) && (
-                <button
-                  onClick={() => { setStatusFilter(''); setUrgencyFilter(''); setCatFilter(''); setSearch(''); setHideCompleted(true); setPersonalFilter(false); setCurrentPage(1); }}
-                  id="clear-filters"
-                  style={{
-                    padding: '7px 16px',
-                    borderRadius: 'var(--radius-full)',
-                    background: 'var(--primary-pale)',
-                    color: 'var(--primary)',
-                    border: '1px solid var(--primary-light)',
-                    cursor: 'pointer',
-                    fontWeight: 700,
-                    fontSize: 12,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    transition: 'var(--transition)',
-                  }}
-                >
-                  <i className="fa-solid fa-xmark" /> ล้างตัวกรองทั้งหมด
-                </button>
-              )}
+              {/* Dedicated Clear Action Slot in the Grid */}
+              <button
+                type="button"
+                onClick={() => { setStatusFilter(''); setUrgencyFilter(''); setCatFilter(''); setSearch(''); setHideCompleted(true); setPersonalFilter(false); setCurrentPage(1); }}
+                id="clear-filters"
+                disabled={!(statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter)}
+                style={{
+                  height: 38,
+                  padding: '0 10px',
+                  borderRadius: 'var(--radius-md)',
+                  background: (statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) ? 'var(--danger-pale)' : 'transparent',
+                  color: (statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) ? 'var(--danger)' : 'var(--text-muted)',
+                  border: `1.5px solid ${(statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) ? 'rgba(220, 38, 38, 0.25)' : 'var(--border-light)'}`,
+                  cursor: (statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) ? 'pointer' : 'default',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
+                  opacity: (statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) ? 1 : 0.45
+                }}
+              >
+                <i className="fa-solid fa-rotate-left" style={{ fontSize: 11 }} />
+                <span>ล้างตัวกรอง</span>
+              </button>
             </div>
           </div>
 
@@ -814,20 +792,20 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
           {filtered.length === 0 ? (
             <div className="empty-state">
               <div className="empty-state-icon"><i className="fa-solid fa-box-open" aria-hidden="true"></i></div>
-              <div className="empty-state-title">ไม่พบ Ticket</div>
-              <div className="empty-state-desc">ลองเปลี่ยนเงื่อนไขการค้นหาหรือตัวกรอง</div>
+              <div className="empty-state-title">ยังไม่มีรายการแจ้งปัญหา</div>
+              <div className="empty-state-desc">ไม่พบรายการที่ตรงกับการค้นหาหรือตัวกรองที่เลือก</div>
             </div>
           ) : (
             <div className="table-wrapper">
               <table className="responsive-table">
                 <thead>
                   <tr>
-                    <th style={{ minWidth: 70 }}>รหัส / วันที่</th>
+                    <th style={{ minWidth: 70 }}>รหัส / วันที่แจ้ง</th>
                     <th style={{ minWidth: 90 }}>ผู้แจ้ง / แผนก</th>
-                    <th style={{ minWidth: 140 }}>หัวข้อ / หมวดหมู่</th>
-                    <th style={{ minWidth: 70 }}>ความเร่งด่วน</th>
+                    <th style={{ minWidth: 140 }}>เรื่องที่แจ้ง / หมวดหมู่</th>
+                    <th style={{ minWidth: 70 }}>ความสำคัญ</th>
                     <th style={{ minWidth: 70 }}>สถานะ</th>
-                    <th style={{ minWidth: 70 }}>สถานะและเวลา SLA</th>
+                    <th style={{ minWidth: 70 }}>เวลาทำงาน</th>
                     <th style={{ minWidth: 90 }}>ผู้รับผิดชอบ</th>
                   </tr>
                 </thead>
@@ -835,15 +813,15 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                   {paginatedData.map(t => {
                     const statusInfo = STATUS_LABEL[t.status] || { label: t.status, cls: 'status-pending' };
                     const statusColorMap = {
-                      pending: { bg: 'rgba(71, 85, 105, 0.08)', color: 'rgb(71, 85, 105)', border: 'rgba(71, 85, 105, 0.2)' },
-                      progress: { bg: 'rgba(37, 99, 235, 0.08)', color: 'rgb(37, 99, 235)', border: 'rgba(37, 99, 235, 0.2)' },
-                      'wait-approve': { bg: 'rgba(245, 158, 11, 0.08)', color: 'rgb(217, 119, 6)', border: 'rgba(245, 158, 11, 0.2)' },
-                      approved: { bg: 'rgba(16, 185, 129, 0.08)', color: 'rgb(16, 185, 129)', border: 'rgba(16, 185, 129, 0.2)' },
-                      rejected: { bg: 'rgba(239, 68, 68, 0.08)', color: 'rgb(239, 68, 68)', border: 'rgba(239, 68, 68, 0.2)' },
-                      forwarded: { bg: 'rgba(124, 58, 237, 0.08)', color: 'rgb(124, 58, 237)', border: 'rgba(124, 58, 237, 0.2)' },
-                      'wait-parts': { bg: 'rgba(245, 158, 11, 0.12)', color: 'rgb(180, 83, 9)', border: 'rgba(245, 158, 11, 0.25)' },
-                      resolved: { bg: 'rgba(16, 185, 129, 0.08)', color: 'rgb(16, 185, 129)', border: 'rgba(16, 185, 129, 0.2)' },
-                      cancelled: { bg: 'rgba(239, 68, 68, 0.08)', color: 'rgb(239, 68, 68)', border: 'rgba(239, 68, 68, 0.2)' },
+                      pending: { bg: 'var(--status-pending-bg)', color: 'var(--status-pending)', border: 'var(--status-pending-border)' },
+                      progress: { bg: 'var(--status-progress-bg)', color: 'var(--status-progress)', border: 'var(--status-progress-border)' },
+                      'wait-approve': { bg: 'var(--status-approve-bg)', color: 'var(--status-approve)', border: 'var(--status-approve-border)' },
+                      approved: { bg: 'var(--status-approved-bg)', color: 'var(--status-approved)', border: 'var(--status-approved-border)' },
+                      rejected: { bg: 'var(--status-rejected-bg)', color: 'var(--status-rejected)', border: 'var(--status-rejected-border)' },
+                      forwarded: { bg: 'var(--status-forwarded-bg)', color: 'var(--status-forwarded)', border: 'var(--status-forwarded-border)' },
+                      'wait-parts': { bg: 'var(--status-parts-bg)', color: 'var(--status-parts)', border: 'var(--status-parts-border)' },
+                      resolved: { bg: 'var(--status-resolved-bg)', color: 'var(--status-resolved)', border: 'var(--status-resolved-border)' },
+                      cancelled: { bg: 'var(--status-cancelled-bg)', color: 'var(--status-cancelled)', border: 'var(--status-cancelled-border)' },
                     };
                     const sc = statusColorMap[t.status] || statusColorMap.pending;
 
@@ -884,14 +862,14 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                           </div>
                         </td>
                         <td>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 160 }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 260 }}>
                              <div className="ticket-subject" style={{
                               maxWidth: '100%',
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               fontSize: 13.5,
-                              fontWeight: 700,
+                              fontWeight: 600,
                               color: 'var(--text-primary)',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -961,11 +939,11 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                           <span style={{
                             background: sc.bg,
                             color: sc.color,
-                            border: `1.5px solid ${sc.border}`,
-                            padding: '4px 10px',
-                            borderRadius: 20,
+                            border: `1px solid ${sc.border}`,
+                            padding: '3px 8px',
+                            borderRadius: 'var(--radius-sm)',
                             fontSize: 11,
-                            fontWeight: 800,
+                            fontWeight: 600,
                             width: 'fit-content',
                             display: 'inline-flex',
                             alignItems: 'center',
@@ -1158,7 +1136,7 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
             }}>
               <i className="fa-solid fa-magnifying-glass search-icon" style={{ fontSize: 13, color: 'var(--text-muted)', marginRight: 8 }} />
               <input 
-                placeholder="ค้นหา Ticket..." 
+                placeholder="ค้นหารายการแจ้งปัญหา..." 
                 value={search} 
                 onChange={handleSearchChange} 
                 style={{
@@ -1282,7 +1260,7 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                 alignItems: 'center',
                 gap: 6
               }}>
-                แสดงเคสที่เสร็จสิ้น
+                แสดงรายการที่เสร็จแล้ว
                 <button type="button" onClick={() => { setHideCompleted(true); setCurrentPage(1); }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 10, padding: 0 }}><i className="fa-solid fa-xmark" /></button>
               </span>
             )}
@@ -1299,7 +1277,7 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                 alignItems: 'center',
                 gap: 6
               }}>
-                <i className="fa-solid fa-lock" style={{ fontSize: 9, color: '#e11d48' }} /> แสดงเฉพาะ Ticket ส่วนตัว
+                <i className="fa-solid fa-lock" style={{ fontSize: 9, color: '#e11d48' }} /> แสดงเฉพาะรายการส่วนตัว
                 <button type="button" onClick={() => { setPersonalFilter(false); setCurrentPage(1); }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 10, padding: 0 }}><i className="fa-solid fa-xmark" /></button>
               </span>
             )}
@@ -1315,26 +1293,29 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
           background: 'var(--bg-main)',
           fontSize: 12,
           color: 'var(--text-muted)',
-          fontWeight: 600
+          fontWeight: 600,
+          minHeight: 40
         }}>
           <span>พบ {filtered.length} รายการ</span>
-          {(statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) && (
-            <button 
-              type="button"
-              onClick={() => { setStatusFilter(''); setUrgencyFilter(''); setCatFilter(''); setSearch(''); setHideCompleted(true); setPersonalFilter(false); setCurrentPage(1); }}
-              style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 700, cursor: 'pointer' }}
-            >
-              ล้างตัวกรอง
-            </button>
-          )}
+          <div style={{ minWidth: 80, display: 'inline-flex', justifyContent: 'flex-end' }}>
+            {(statusFilter || urgencyFilter || catFilter || search || !hideCompleted || personalFilter) ? (
+              <button 
+                type="button"
+                onClick={() => { setStatusFilter(''); setUrgencyFilter(''); setCatFilter(''); setSearch(''); setHideCompleted(true); setPersonalFilter(false); setCurrentPage(1); }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+              >
+                ล้างตัวกรอง
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {/* Mobile Ticket List / Cards */}
         {filtered.length === 0 ? (
           <div className="empty-state" style={{ padding: '40px 20px', textAlign: 'center' }}>
             <div className="empty-state-icon" style={{ fontSize: 40, color: 'var(--text-muted)', marginBottom: 12 }}><i className="fa-solid fa-box-open" /></div>
-            <div className="empty-state-title" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>ไม่พบ Ticket</div>
-            <div className="empty-state-desc" style={{ fontSize: 13, color: 'var(--text-muted)' }}>ลองเปลี่ยนเงื่อนไขการค้นหาหรือตัวกรอง</div>
+            <div className="empty-state-title" style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 4 }}>ยังไม่มีรายการแจ้งปัญหา</div>
+            <div className="empty-state-desc" style={{ fontSize: 13, color: 'var(--text-muted)' }}>ไม่พบรายการที่ตรงกับการค้นหาหรือตัวกรองที่เลือก</div>
           </div>
         ) : (
           <div className="mobile-ticket-cards-list" style={{
@@ -1346,15 +1327,15 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
             {paginatedData.map(t => {
               const statusInfo = STATUS_LABEL[t.status] || { label: t.status, cls: 'status-pending' };
               const statusColorMap = {
-                pending: { bg: 'rgba(71, 85, 105, 0.08)', color: 'rgb(71, 85, 105)', border: 'rgba(71, 85, 105, 0.2)' },
-                progress: { bg: 'rgba(37, 99, 235, 0.08)', color: 'rgb(37, 99, 235)', border: 'rgba(37, 99, 235, 0.2)' },
-                'wait-approve': { bg: 'rgba(245, 158, 11, 0.08)', color: 'rgb(217, 119, 6)', border: 'rgba(245, 158, 11, 0.2)' },
-                approved: { bg: 'rgba(16, 185, 129, 0.08)', color: 'rgb(16, 185, 129)', border: 'rgba(16, 185, 129, 0.2)' },
-                rejected: { bg: 'rgba(239, 68, 68, 0.08)', color: 'rgb(239, 68, 68)', border: 'rgba(239, 68, 68, 0.2)' },
-                forwarded: { bg: 'rgba(124, 58, 237, 0.08)', color: 'rgb(124, 58, 237)', border: 'rgba(124, 58, 237, 0.2)' },
-                'wait-parts': { bg: 'rgba(245, 158, 11, 0.12)', color: 'rgb(180, 83, 9)', border: 'rgba(245, 158, 11, 0.25)' },
-                resolved: { bg: 'rgba(16, 185, 129, 0.08)', color: 'rgb(16, 185, 129)', border: 'rgba(16, 185, 129, 0.2)' },
-                cancelled: { bg: 'rgba(239, 68, 68, 0.08)', color: 'rgb(239, 68, 68)', border: 'rgba(239, 68, 68, 0.2)' },
+                pending: { bg: 'var(--status-pending-bg)', color: 'var(--status-pending)', border: 'var(--status-pending-border)' },
+                progress: { bg: 'var(--status-progress-bg)', color: 'var(--status-progress)', border: 'var(--status-progress-border)' },
+                'wait-approve': { bg: 'var(--status-approve-bg)', color: 'var(--status-approve)', border: 'var(--status-approve-border)' },
+                approved: { bg: 'var(--status-approved-bg)', color: 'var(--status-approved)', border: 'var(--status-approved-border)' },
+                rejected: { bg: 'var(--status-rejected-bg)', color: 'var(--status-rejected)', border: 'var(--status-rejected-border)' },
+                forwarded: { bg: 'var(--status-forwarded-bg)', color: 'var(--status-forwarded)', border: 'var(--status-forwarded-border)' },
+                'wait-parts': { bg: 'var(--status-parts-bg)', color: 'var(--status-parts)', border: 'var(--status-parts-border)' },
+                resolved: { bg: 'var(--status-resolved-bg)', color: 'var(--status-resolved)', border: 'var(--status-resolved-border)' },
+                cancelled: { bg: 'var(--status-cancelled-bg)', color: 'var(--status-cancelled)', border: 'var(--status-cancelled-border)' },
               };
               const sc = statusColorMap[t.status] || statusColorMap.pending;
 
@@ -1489,7 +1470,7 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                       <span style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{t.assignedTo || 'รอมอบหมาย'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>สถานะ SLA:</span>
+                      <span style={{ color: 'var(--text-muted)' }}>เวลาทำงาน:</span>
                       <SLABadge ticket={t} />
                     </div>
                   </div>
@@ -1756,15 +1737,15 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                     icon="circle-dot"
                     options={Object.entries(STATUS_LABEL).map(([k, v]) => {
                       const statusColors = {
-                        pending: 'rgb(71, 85, 105)',
-                        progress: 'rgb(37, 99, 235)',
-                        'wait-approve': 'rgb(245, 158, 11)',
-                        approved: 'rgb(16, 185, 129)',
-                        rejected: 'rgb(239, 68, 68)',
-                        forwarded: 'rgb(124, 58, 237)',
-                        'wait-parts': 'rgb(180, 83, 9)',
-                        resolved: 'rgb(16, 185, 129)',
-                        cancelled: 'rgb(239, 68, 68)'
+                        pending: 'var(--status-pending)',
+                        progress: 'var(--status-progress)',
+                        'wait-approve': 'var(--status-approve)',
+                        approved: 'var(--status-approved)',
+                        rejected: 'var(--status-rejected)',
+                        forwarded: 'var(--status-forwarded)',
+                        'wait-parts': 'var(--status-parts)',
+                        resolved: 'var(--status-resolved)',
+                        cancelled: 'var(--status-cancelled)'
                       };
                       return {
                         value: k,
@@ -1780,17 +1761,17 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                 {/* Urgency Filter */}
                 {activeNav !== 'escalated' && (
                   <div className="filter-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>ระดับความเร่งด่วน</label>
+                    <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>ระดับความสำคัญ</label>
                     <MobileCustomSelect
                       value={urgencyFilter}
                       onChange={v => { setUrgencyFilter(v); setCurrentPage(1); }}
                       placeholder="ทุกระดับ"
                       icon="circle-exclamation"
                       options={[
-                        { value: 'low', label: 'ต่ำ', dot: 'rgb(16,185,129)', icon: 'circle-check', iconColor: 'rgb(16,185,129)' },
-                        { value: 'medium', label: 'ปานกลาง', dot: 'rgb(245,158,11)', icon: 'circle-minus', iconColor: 'rgb(245,158,11)' },
-                        { value: 'high', label: 'สูง', dot: 'rgb(239,68,68)', icon: 'circle-exclamation', iconColor: 'rgb(239,68,68)' },
-                        { value: 'critical', label: 'วิกฤต', dot: 'rgb(124,58,237)', icon: 'triangle-exclamation', iconColor: 'rgb(124,58,237)' }
+                        { value: 'low', label: 'ต่ำ', dot: 'var(--urgency-low)', icon: 'circle-check', iconColor: 'var(--urgency-low)' },
+                        { value: 'medium', label: 'ปานกลาง', dot: 'var(--urgency-medium)', icon: 'circle-minus', iconColor: 'var(--urgency-medium)' },
+                        { value: 'high', label: 'สูง', dot: 'var(--urgency-high)', icon: 'circle-exclamation', iconColor: 'var(--urgency-high)' },
+                        { value: 'critical', label: 'วิกฤต', dot: 'var(--urgency-critical)', icon: 'triangle-exclamation', iconColor: 'var(--urgency-critical)' }
                       ]}
                     />
                   </div>
@@ -1834,7 +1815,7 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                   border: '1px solid var(--border-light)',
                   marginTop: 4
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>ซ่อนเคสที่สำเร็จ / ปิดแล้ว / ยกเลิก</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>ซ่อนรายการที่แก้ไขแล้วหรือยกเลิกแล้ว</span>
                   <label className="switch" style={{ position: 'relative', display: 'inline-block', width: 44, height: 24, margin: 0 }}>
                     <input
                       type="checkbox"
@@ -1866,7 +1847,7 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                 {/* Personal Ticket Filter Button (Mobile - matches Desktop styling) */}
                 {showPersonalToggle && (
                   <div className="filter-group" style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
-                    <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>ประเภทตั๋วพิเศษ</label>
+                    <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>ตัวกรองเพิ่มเติม</label>
                     <button
                       type="button"
                       onClick={() => { setPersonalFilter(!personalFilter); setCurrentPage(1); }}
@@ -1916,7 +1897,7 @@ export default function TicketTable({ tickets, title = 'รายการ Ticke
                           transition: 'all 0.2s'
                         }} 
                       />
-                      <span style={{ flex: 1 }}>แสดงเฉพาะ Ticket ส่วนตัว</span>
+                      <span style={{ flex: 1 }}>แสดงเฉพาะรายการส่วนตัว</span>
                       <span style={{
                         background: personalFilter ? '#e11d48' : 'var(--bg-main)',
                         color: personalFilter ? '#ffffff' : 'var(--text-secondary)',

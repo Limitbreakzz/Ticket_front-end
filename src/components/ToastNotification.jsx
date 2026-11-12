@@ -1,5 +1,3 @@
-import React from "react";
-
 const VARIANT_COLORS = {
   error: "#ef4444",
   info: "#0ea5e9",
@@ -59,8 +57,6 @@ export const ToastNotification = ({
   message,
   variant = "success",
   background,
-  cardColor = "white",
-  textColor = "#171717",
   mutedColor = "#71717a",
   speed = 1,
   fps = FPS,
@@ -105,22 +101,16 @@ export const ToastNotification = ({
         className={`toast-notification-card ${className || ''}`}
         style={{
           alignItems: "center",
-          animation: `framecn-toast-enter ${enterMs}ms cubic-bezier(0.16, 1, 0.3, 1) both`,
-          background: "rgba(255, 255, 255, 0.72)",
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
-          border: "1px solid rgba(255, 255, 255, 0.6)",
-          borderRadius: 20,
-          boxShadow: `
-            0 20px 40px -10px rgba(0, 0, 0, 0.12),
-            0 8px 16px -6px rgba(0, 0, 0, 0.06),
-            inset 0 1px 1px 0 rgba(255, 255, 255, 0.8)
-          `,
+          animation: `framecn-toast-enter ${enterMs}ms cubic-bezier(0.22, 1, 0.36, 1) both`,
+          background: "var(--bg-card, #ffffff)",
+          border: "1px solid var(--border-light, #e2e8f0)",
+          borderRadius: 10,
+          boxShadow: "0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.06)",
           display: "flex",
-          gap: 14,
+          gap: 12,
           maxWidth: 420,
           minWidth: 320,
-          padding: "14px 18px",
+          padding: "12px 16px",
           position: "relative",
           zIndex: 9999,
         }}
@@ -128,13 +118,13 @@ export const ToastNotification = ({
         <div
           style={{
             alignItems: "center",
-            background: `${accent}1f`,
-            borderRadius: 999,
+            background: `${accent}14`,
+            borderRadius: 8,
             display: "flex",
             flexShrink: 0,
-            height: 36,
+            height: 34,
             justifyContent: "center",
-            width: 36,
+            width: 34,
           }}
         >
           <VariantIcon variant={variant} color={accent} />
@@ -143,8 +133,8 @@ export const ToastNotification = ({
           {title && (
             <span
               style={{
-                color: textColor,
-                fontSize: 15,
+                color: "var(--text-primary, #0f172a)",
+                fontSize: 14,
                 fontWeight: 600,
                 letterSpacing: "-0.01em",
               }}
@@ -153,7 +143,7 @@ export const ToastNotification = ({
             </span>
           )}
           {message && (
-            <span style={{ color: mutedColor, fontSize: 13, lineHeight: 1.45 }}>
+            <span style={{ color: "var(--text-secondary, #475569)", fontSize: 13, lineHeight: 1.45 }}>
               {message}
             </span>
           )}

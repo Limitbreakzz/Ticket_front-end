@@ -11,9 +11,9 @@ export default function HelpModal({ onClose }) {
   }, []);
 
   const tabs = [
-    { id: 'roles', label: 'แนะนำบทบาท', icon: 'fa-user-gear' },
-    { id: 'lifecycle', label: 'ขั้นตอน Ticket', icon: 'fa-list-ol' },
-    { id: 'guide', label: 'คู่มือการใช้งาน', icon: 'fa-book-open' }
+    { id: 'roles', label: 'บทบาทผู้ใช้งาน', icon: 'fa-user-gear' },
+    { id: 'lifecycle', label: 'สถานะการทำงาน', icon: 'fa-list-ol' },
+    { id: 'guide', label: 'วิธีใช้งานเบื้องต้น', icon: 'fa-book-open' }
   ];
 
   return (
@@ -43,9 +43,9 @@ export default function HelpModal({ onClose }) {
               <div className="modal-header-icon" style={{ width: isMobile ? 28 : 34, height: isMobile ? 28 : 34, fontSize: isMobile ? 14 : 16 }}>
                 <i className="fa-solid fa-circle-question" style={{ color: 'var(--primary)' }}></i>
               </div>
-              <span className="modal-title" style={{ fontSize: isMobile ? 15 : 17, fontWeight: 800 }}>คู่มือการใช้งาน (Help Hub)</span>
+              <span className="modal-title" style={{ fontSize: isMobile ? 15 : 17, fontWeight: 600 }}>คู่มือการใช้งานระบบ</span>
             </div>
-            <span className="modal-subtitle" style={{ fontSize: isMobile ? 11.5 : 13, marginTop: 2 }}>ข้อมูลการใช้งานระบบช่วยเหลือ Ticket Hub สำหรับผู้ใช้ทุกบทบาท</span>
+            <span className="modal-subtitle" style={{ fontSize: isMobile ? 11.5 : 13, marginTop: 2 }}>คำแนะนำการแจ้งปัญหา ติดตามสถานะ และประสานงานระหว่างแผนก</span>
           </div>
           <button className="modal-close" onClick={onClose} id="close-help-modal">
             <i className="fa-solid fa-xmark"></i>
@@ -121,7 +121,7 @@ export default function HelpModal({ onClose }) {
             <div key="tab-roles" className="help-tab-animated" style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 12 : 16 }}>
               {/* Introduction */}
               <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                ระบบ Ticket Hub แบ่งบทบาทหน้าที่การทำงานออกเป็น 3 บทบาทหลัก เพื่อให้ขั้นตอนการดำเนินการขอความช่วยเหลือทาง IT เป็นไปอย่างเป็นระบบและปลอดภัย:
+                ระบบแบ่งสิทธิ์การใช้งานออกเป็น 3 บทบาทหลัก เพื่อให้การแจ้งปัญหาและการช่วยเหลือเป็นไปอย่างรวดเร็วและเป็นระเบียบ:
               </div>
 
               {/* Roles list */}
@@ -146,10 +146,10 @@ export default function HelpModal({ onClose }) {
                   </div>
                   <div>
                     <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 14, color: 'var(--text-primary)', marginBottom: 2 }}>
-                      ผู้ใช้งานทั่วไป (USER)
+                      พนักงานทั่วไป
                     </div>
                     <div style={{ fontSize: isMobile ? 12 : 13, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      ยื่นแจ้งปัญหาหรือส่งคำขอช่วยเหลือ ติดตามสถานะความคืบหน้าของ Ticket ของตนเอง ส่งแชทข้อความพร้อมภาพแนบตอบโต้กับเจ้าหน้าที่ และสามารถยกเลิก Ticket ของตนเองได้เมื่อยังไม่มีผู้รับเคส
+                      แจ้งปัญหาหรือขอรับบริการจากแผนกอื่น ติดตามความคืบหน้าของรายการที่แจ้ง พูดคุยส่งรูปภาพกับเจ้าหน้าที่ และสามารถยกเลิกรายการได้หากยังไม่มีเจ้าหน้าที่รับงาน
                     </div>
                   </div>
                 </div>
@@ -174,10 +174,10 @@ export default function HelpModal({ onClose }) {
                   </div>
                   <div>
                     <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 14, color: 'var(--text-primary)', marginBottom: 2 }}>
-                      หัวหน้างาน / ผู้จัดการ (MANAGER)
+                      หัวหน้างาน / ผู้จัดการแผนก
                     </div>
                     <div style={{ fontSize: isMobile ? 12 : 13, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      เข้าถึง Ticket ระดับแผนก ตรวจสอบพิจารณาและอนุมัติ/ปฏิเสธ Ticket ที่รอการอนุมัติ (Wait Approve) ของลูกทีม ดูแลติดตามระดับประสิทธิภาพเวลาแก้ไข (SLA) และเข้าดูรายงานสถิติต่างๆ
+                      ดูแลรายการแจ้งปัญหาทั้งหมดในแผนก พิจารณาอนุมัติหรือไม่อนุมัติคำขอของทีมงาน ติดตามเวลาทำงานตามกำหนด และดูสรุปผลงานประจำแผนก
                     </div>
                   </div>
                 </div>
@@ -202,10 +202,10 @@ export default function HelpModal({ onClose }) {
                   </div>
                   <div>
                     <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 14, color: 'var(--text-primary)', marginBottom: 2 }}>
-                      ผู้ดูแลระบบ (ADMIN)
+                      ผู้ดูแลระบบ
                     </div>
                     <div style={{ fontSize: isMobile ? 12 : 13, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      สิทธิ์สูงสุดในการจัดการระบบ บริหารจัดการรายชื่อผู้ใช้ แผนกโครงสร้างองค์กร หมวดหมู่ Ticket ปัญหา จัดการตั้งค่าระบบและคู่มือ และเข้าดูแดชบอร์ดรายงานผลวิเคราะห์ข้อมูลเชิงลึกทั้งหมดของระบบ
+                      ดูแลรายการแจ้งปัญหาทั้งหมดของทุกแผนก ตั้งค่าการแจ้งเตือนผ่าน Discord และดูสรุปผลงานและสถิติภาพรวมทั้งองค์กร
                     </div>
                   </div>
                 </div>
@@ -217,18 +217,18 @@ export default function HelpModal({ onClose }) {
             <div key="tab-lifecycle" className="help-tab-animated" style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 12 : 16 }}>
               {/* Introduction */}
               <div style={{ fontSize: isMobile ? 12.5 : 13.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                Ticket แต่ละใบจะดำเนินตามขั้นตอนต่อไปนี้ตามลำดับ จนกว่าจะได้รับการแก้ไขเสร็จสิ้น:
+                เมื่อแจ้งปัญหาแล้ว รายการจะเปลี่ยนสถานะตามลำดับขั้นตอนดังนี้:
               </div>
 
               {/* Status List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 6 : 8 }}>
                 {[
-                  { label: 'รอดำเนินการ (Pending)', desc: 'Ticket ถูกสร้างใหม่เรียบร้อย รอคัดแยกประเภท คาดคะเนระดับความสำคัญ และส่งต่อหรือมอบหมายงานให้กับช่างเทคนิค', color: 'rgb(59, 130, 246)', icon: 'fa-clock' },
-                  { label: 'กำลังดำเนินการ (In Progress)', desc: 'ช่างเทคนิคหรือผู้ดูแลระบบที่ได้รับมอบหมายกำลังดำเนินการเข้าช่วยเหลือตรวจสอบและแก้ไขปัญหา', color: 'rgb(245, 158, 11)', icon: 'fa-screwdriver-wrench' },
-                  { label: 'รออนุมัติ (Wait Approve)', desc: 'Ticket ที่มีการร้องขออุปกรณ์ หรือสิทธิ์เข้าใช้งานระบบ ซึ่งจำเป็นต้องได้รับการตรวจสอบและอนุมัติจากหัวหน้าแผนกก่อนเริ่มงาน', color: 'rgb(124, 58, 237)', icon: 'fa-hourglass-half' },
-                  { label: 'อนุมัติแล้ว (Approved)', desc: 'การร้องขอหรือ Ticket ได้รับการพิจารณาอนุมัติจากหัวหน้าแผนก/ผู้จัดการแล้ว พร้อมสำหรับการดำเนินการต่อ', color: 'rgb(16, 185, 129)', icon: 'fa-thumbs-up' },
-                  { label: 'แก้ไขเสร็จสิ้น (Resolved)', desc: 'ช่างเทคนิคได้ทำการแก้ไขปัญหาและทดสอบการใช้งานเสร็จสิ้นแล้ว เพื่อบันทึกประเมินค่าประสิทธิภาพการบริการ (SLA)', color: 'rgb(16, 185, 129)', icon: 'fa-circle-check' },
-                  { label: 'ยกเลิก (Cancelled)', desc: 'Ticket ถูกยกเลิกโดยผู้แจ้งเรื่อง (ทำได้เฉพาะตอนไม่มีช่างรับงาน) หรือเจ้าหน้าที่ระบบระบุเหตุผลขัดข้อง Ticket จะไม่ได้รับการดำเนินการต่อ', color: 'rgb(239, 68, 68)', icon: 'fa-ban' }
+                  { label: 'รอดำเนินการ', desc: 'ส่งเรื่องแจ้งปัญหาเรียบร้อยแล้ว อยู่ระหว่างรอเจ้าหน้าที่ของแผนกที่เกี่ยวข้องเข้ามารับงาน', color: 'rgb(59, 130, 246)', icon: 'fa-clock' },
+                  { label: 'กำลังดำเนินการ', desc: 'เจ้าหน้าที่รับผิดชอบงานแล้ว และกำลังตรวจสอบหรือแก้ไขปัญหาให้คุณ', color: 'rgb(245, 158, 11)', icon: 'fa-screwdriver-wrench' },
+                  { label: 'รออนุมัติ', desc: 'คำขอที่ต้องให้หัวหน้างานพิจารณาอนุมัติก่อน เช่น การขอสิทธิ์ใช้งานหรือเบิกอุปกรณ์', color: 'rgb(124, 58, 237)', icon: 'fa-hourglass-half' },
+                  { label: 'อนุมัติแล้ว', desc: 'หัวหน้างานอนุมัติคำขอเรียบร้อยแล้ว เจ้าหน้าที่พร้อมดำเนินการให้ทันที', color: 'rgb(16, 185, 129)', icon: 'fa-thumbs-up' },
+                  { label: 'แก้ไขแล้ว', desc: 'เจ้าหน้าที่แก้ไขปัญหาหรือดำเนินการให้เรียบร้อยแล้ว', color: 'rgb(16, 185, 129)', icon: 'fa-circle-check' },
+                  { label: 'ยกเลิกแล้ว', desc: 'รายการถูกยกเลิกโดยผู้แจ้ง (ทำได้เมื่อยังไม่มีผู้รับงาน) หรือยกเลิกเนื่องจากข้อมูลไม่ถูกต้อง', color: 'rgb(239, 68, 68)', icon: 'fa-ban' }
                 ].map((s, idx) => (
                   <div key={idx} style={{
                     display: 'flex',
@@ -268,9 +268,9 @@ export default function HelpModal({ onClose }) {
                 <div style={{ display: 'flex', gap: isMobile ? 10 : 12, alignItems: 'flex-start' }}>
                   <div style={{ fontSize: isMobile ? 16 : 18, fontWeight: 800, color: 'var(--primary)', width: 22, textAlign: 'center' }}>01</div>
                   <div>
-                    <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 13.5, color: 'var(--text-primary)', marginBottom: 2 }}>การแจ้งและสร้าง Ticket ใหม่</div>
+                    <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 13.5, color: 'var(--text-primary)', marginBottom: 2 }}>แจ้งปัญหาหรือขอรับบริการ</div>
                     <div style={{ fontSize: isMobile ? 12 : 12.5, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      ไปที่เมนู "สร้าง Ticket" กรอกรายละเอียด อธิบายปัญหาและเลือกหมวดหมู่ที่เหมาะสม พร้อมระดับความเร่งด่วน แนบภาพหลักฐานความเสียหายเพื่อให้ผู้ดูแลเข้าใจปัญหาได้รวดเร็วขึ้น
+                      กดปุ่ม "แจ้งปัญหา" แล้วระบุหัวข้อเรื่อง เลือกแผนกที่ต้องการให้ช่วยเหลือ เลือกหมวดหมู่และระดับความเร่งด่วน พร้อมแนบรูปภาพประกอบเพื่อให้เจ้าหน้าที่เข้าใจปัญหาได้เร็วขึ้น
                     </div>
                   </div>
                 </div>
@@ -281,9 +281,9 @@ export default function HelpModal({ onClose }) {
                 <div style={{ display: 'flex', gap: isMobile ? 10 : 12, alignItems: 'flex-start' }}>
                   <div style={{ fontSize: isMobile ? 16 : 18, fontWeight: 800, color: 'var(--primary)', width: 22, textAlign: 'center' }}>02</div>
                   <div>
-                    <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 13.5, color: 'var(--text-primary)', marginBottom: 2 }}>ติดตามสถานะและตอบโต้กับเจ้าหน้าที่</div>
+                    <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 13.5, color: 'var(--text-primary)', marginBottom: 2 }}>ติดตามความคืบหน้าและพูดคุยกับเจ้าหน้าที่</div>
                     <div style={{ fontSize: isMobile ? 12 : 12.5, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      คุณสามารถตรวจสอบความคืบหน้าของปัญหากดที่ Ticket ของตนเองในหน้า "ติดตามสถานะ" และแชทเพื่อแจ้งข้อมูลเพิ่มเติมส่งรูปแนบ หรือดูประวัติความเคลื่อนไหวระบบได้ทันที โดยแบ่งออกเป็นแท็บ "แชทสนทนา" และ "ประวัติระบบ" แยกกันอย่างชัดเจน
+                      คลิกที่รายการแจ้งปัญหาเพื่อดูความคืบหน้า คุณสามารถพิมพ์ข้อความพูดคุยหรือส่งรูปภาพเพิ่มเติมในแท็บ "แชทสนทนา" และดูบันทึกการทำงานย้อนหลังได้ในแท็บ "ประวัติการดำเนินการ"
                     </div>
                   </div>
                 </div>
@@ -294,9 +294,9 @@ export default function HelpModal({ onClose }) {
                 <div style={{ display: 'flex', gap: isMobile ? 10 : 12, alignItems: 'flex-start' }}>
                   <div style={{ fontSize: isMobile ? 16 : 18, fontWeight: 800, color: 'var(--primary)', width: 22, textAlign: 'center' }}>03</div>
                   <div>
-                    <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 13.5, color: 'var(--text-primary)', marginBottom: 2 }}>การยกเลิกเคสและการเสร็จสิ้นงาน</div>
+                    <div style={{ fontWeight: 800, fontSize: isMobile ? 13 : 13.5, color: 'var(--text-primary)', marginBottom: 2 }}>การยกเลิกรายการและการปิดงาน</div>
                     <div style={{ fontSize: isMobile ? 12 : 12.5, color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                      หากต้องการยกเลิก Ticket สามารถทำได้เฉพาะในตอนที่ **ยังไม่มีเจ้าหน้าที่ไอทีรับมอบหมาย/กดรับงาน** เท่านั้น และเมื่อแก้สำเร็จสถานะจะเป็น แก้ไขเสร็จสิ้น (Resolved)
+                      หากต้องการยกเลิกรายการที่แจ้ง สามารถกดยกเลิกได้เมื่อยังไม่มีเจ้าหน้าที่กดรับงานเท่านั้น และเมื่อเจ้าหน้าที่ดำเนินการเรียบร้อยแล้ว สถานะจะเปลี่ยนเป็น "แก้ไขแล้ว"
                     </div>
                   </div>
                 </div>
@@ -315,7 +315,7 @@ export default function HelpModal({ onClose }) {
               }}>
                 <i className="fa-solid fa-circle-info" style={{ color: 'var(--primary)', fontSize: 14, flexShrink: 0 }}></i>
                 <div style={{ fontSize: isMobile ? 11.5 : 12, color: 'var(--primary)', fontWeight: 600, lineHeight: 1.4 }}>
-                  หากมีข้อสงสัยหรือข้อขัดข้องเกี่ยวกับระบบ กรุณาติดต่อสายด่วน IT Service Desk โทร. 1234
+                  หากมีข้อสงสัยหรือพบปัญหาในการใช้งาน กรุณาติดต่อแผนกไอที โทร. 1234
                 </div>
               </div>
             </div>

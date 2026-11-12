@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { ROLES } from '../data/mockData';
 import TicketTable from '../components/TicketTable';
@@ -7,8 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import ApprovalView from './ApprovalView';
 
 export default function MyTicketsView({ filterOverride, titleOverride, defaultTab }) {
-  const { tickets, role, currentUser, activeNav, reloadTickets } = useApp();
-  console.log("MyTicketsView rendering, role:", role);
+  const { tickets, role, currentUser, activeNav, reloadTickets, setShowCreateModal } = useApp();
   const [showForm, setShowForm] = useState(false);
   const [deptTab, setDeptTab] = useState(() => {
     return window.tempTicketTab || defaultTab || 'my-created';
@@ -29,277 +28,352 @@ export default function MyTicketsView({ filterOverride, titleOverride, defaultTa
 
   useEffect(() => {
     if (window.tempTicketTab) {
-      setDeptTab(window.tempTicketTab);
+      const nextTab = window.tempTicketTab;
       const timer = setTimeout(() => {
+        setDeptTab(nextTab);
         window.tempTicketTab = null;
-      }, 100);
+      }, 0);
       return () => clearTimeout(timer);
     } else if (defaultTab) {
-      setDeptTab(defaultTab);
+      const timer = setTimeout(() => {
+        setDeptTab(defaultTab);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [defaultTab]);
 
-  const getTabOptions = () => {
-    if (activeNav === 'track') {
-      return [{ value: 'my-created', label: 'Ticket ของฉัน' }];
-    }
-    switch (role) {
-      case ROLES.ADMIN:
-        return [
-          { value: 'my-assigned', label: 'งานในการดูแล' },
-          { value: 'inbound', label: 'ทั้งหมดในระบบ' },
-          { value: 'wait-approve', label: 'รออนุมัติ' },
-        ];
-      case ROLES.MANAGER:
-        return [
-          { value: 'my-assigned', label: 'งานในการดูแล' },
-          { value: 'outbound', label: 'ส่งจากแผนกเรา' },
-          { value: 'inbound', label: 'ทั้งหมดในแผนก' },
-        ];
-      case ROLES.EMPLOYEE:
-      default:
-        return [
-          { value: 'my-assigned', label: 'งานในการดูแล' },
-          { value: 'outbound', label: 'ส่งจากแผนกเรา' },
-          { value: 'inbound', label: 'ทั้งหมดในแผนก' },
-        ];
-    }
-  };
-
-  // หาชื่อแผนกของ user ปัจจุบัน
-  // backend อาจส่งมาเป็น: department.name | departmentName | department (string)
+  // Department name resolution
   const ourDept =
     currentUser?.department?.name ||
     currentUser?.departmentName ||
     (typeof currentUser?.department === 'string' ? currentUser.department : null) ||
     null;
 
-  // Filter based on parent view if specified
   const baseTickets = filterOverride ?? tickets;
-
-  // ADMIN เห็นทุก ticket (ไม่ filter แผนก)
   const isAdmin = role === ROLES.ADMIN;
 
-  // 1) Ticket ของฉัน = ticket ที่ฉันสร้าง (จับด้วย userId หรือ name)
-  const myCreatedTickets = baseTickets.filter(t =>
-    (currentUser?.id   && (t.userId === currentUser.id || t.reporterId === currentUser.id)) ||
-    (currentUser?.name && t.createdBy === currentUser.name)
+  // 1) Ticket ของฉัน (created by me)
+  const myCreatedTickets = baseTickets.filter(
+    (t) =>
+      (currentUser?.id && (t.userId === currentUser.id || t.reporterId === currentUser.id)) ||
+      (currentUser?.name && t.createdBy === currentUser.name)
   );
 
-  // 2) งานในการดูแลของฉัน = ticket ที่ฉันถูก assign (จับด้วย name หรือ agentId หรือ receiverManager.id)
-  const myAssignedTickets = baseTickets.filter(t =>
-    (currentUser?.name && t.assignedTo === currentUser.name) ||
-    (currentUser?.id   && (t.agentId === currentUser.id || t.assignedToId === currentUser.id || t.receiverManager?.id === currentUser.id))
+  // 2) งานในการดูแลของฉัน (assigned to me)
+  const myAssignedTickets = baseTickets.filter(
+    (t) =>
+      (currentUser?.name && t.assignedTo === currentUser.name) ||
+      (currentUser?.id &&
+        (t.agentId === currentUser.id || t.assignedToId === currentUser.id || t.receiverManager?.id === currentUser.id))
   );
 
-  // 3) Ticket ที่แผนกเราส่งออก (sourceDept = ourDept)
-  // ADMIN เห็นทุก ticket (ไม่มีแผนกเฉพาะ)
+  // 3) Ticket ที่แผนกเราส่งออก
   const outboundTickets = isAdmin
     ? baseTickets
     : ourDept
-      ? baseTickets.filter(t => t.department === ourDept)
+      ? baseTickets.filter((t) => t.department === ourDept)
       : [];
 
-  // 4) Ticket ทั้งหมดของแผนก (targetDept = ourDept)
-  // ADMIN เห็นทุก ticket
+  // 4) Ticket ทั้งหมดของแผนก (หรือทั้งหมดในระบบสำหรับ Admin)
   const inboundTickets = isAdmin
     ? baseTickets
     : ourDept
-      ? baseTickets.filter(t => t.targetDepartment === ourDept)
+      ? baseTickets.filter((t) => t.targetDepartment === ourDept)
       : [];
 
   // 5) Ticket รอการอนุมัติ
-  const waitApproveTickets = baseTickets.filter(t => t.status === 'wait-approve');
+  const waitApproveTickets = baseTickets.filter((t) => t.status === 'wait-approve');
+
+  const getTabOptions = () => {
+    if (activeNav === 'escalated') {
+      return [];
+    }
+    if (activeNav === 'track') {
+      return [
+        { value: 'my-created', label: 'รายการที่ฉันแจ้ง', count: myCreatedTickets.length, icon: 'fa-user' },
+        { value: 'my-assigned', label: 'งานที่ฉันรับผิดชอบ', count: myAssignedTickets.length, icon: 'fa-user-check' }
+      ];
+    }
+    switch (role) {
+      case ROLES.ADMIN:
+        return [
+          { value: 'my-assigned', label: 'งานที่ฉันรับผิดชอบ', count: myAssignedTickets.length, icon: 'fa-user-check' },
+          { value: 'inbound', label: 'รายการทั้งหมด', count: inboundTickets.length, icon: 'fa-layer-group' },
+          { value: 'wait-approve', label: 'รออนุมัติ', count: waitApproveTickets.length, icon: 'fa-clipboard-check' }
+        ];
+      case ROLES.MANAGER:
+      case ROLES.EMPLOYEE:
+      default:
+        return [
+          { value: 'my-assigned', label: 'งานที่ฉันรับผิดชอบ', count: myAssignedTickets.length, icon: 'fa-user-check' },
+          { value: 'outbound', label: 'ส่งไปแผนกอื่น', count: outboundTickets.length, icon: 'fa-paper-plane' },
+          { value: 'inbound', label: 'ทั้งหมดของแผนก', count: inboundTickets.length, icon: 'fa-building-user' }
+        ];
+    }
+  };
 
   const displayTickets =
-    deptTab === 'my-created'  ? myCreatedTickets  :
-    deptTab === 'my-assigned' ? myAssignedTickets :
-    deptTab === 'outbound'    ? outboundTickets   :
-    deptTab === 'wait-approve'? waitApproveTickets:
-    inboundTickets;
+    deptTab === 'my-created'
+      ? myCreatedTickets
+      : deptTab === 'my-assigned'
+        ? myAssignedTickets
+        : deptTab === 'outbound'
+          ? outboundTickets
+          : deptTab === 'wait-approve'
+            ? waitApproveTickets
+            : inboundTickets;
 
   const getHeaderTitle = () => {
     if (titleOverride && (!defaultTab || deptTab === defaultTab)) return titleOverride;
-    if (deptTab === 'my-created')  return 'Ticket ของฉัน';
-    if (deptTab === 'my-assigned') return 'งานในการดูแลของฉัน';
-    if (deptTab === 'outbound')    return ourDept ? `Ticket ที่ ${ourDept} ส่งไป` : 'Ticket ที่แผนกเราส่งไป';
-    if (deptTab === 'wait-approve') return 'Ticket รอการอนุมัติ';
-    return ourDept ? `Ticket ทั้งหมดของ ${ourDept}` : 'Ticket ทั้งหมดของแผนก';
+    if (deptTab === 'my-created') return 'รายการที่ฉันแจ้ง';
+    if (deptTab === 'my-assigned') return 'งานที่ฉันรับผิดชอบ';
+    if (deptTab === 'outbound') return ourDept ? `รายการที่ ${ourDept} ส่งไปแผนกอื่น` : 'รายการที่ส่งไปแผนกอื่น';
+    if (deptTab === 'wait-approve') return 'รายการรออนุมัติ';
+    return isAdmin ? 'รายการแจ้งปัญหาทั้งหมด' : ourDept ? `รายการทั้งหมดของ ${ourDept}` : 'รายการทั้งหมดของแผนก';
+  };
+
+  const getHeaderSubtitle = () => {
+    if (activeNav === 'escalated') return 'รายการที่มีความสำคัญสูงและด่วนมากที่ต้องเร่งดำเนินการช่วยเหลือ';
+    if (deptTab === 'my-created') return 'ติดตามสถานะและความคืบหน้าของปัญหาหรือบริการที่คุณแจ้งไว้';
+    if (deptTab === 'my-assigned') return 'รายการที่คุณเป็นผู้รับผิดชอบดูแลและแก้ไขปัญหา';
+    if (deptTab === 'outbound') return 'ติดตามรายการที่แผนกของคุณส่งเรื่องไปขอรับบริการจากแผนกอื่น';
+    if (deptTab === 'wait-approve') return 'ตรวจสอบและพิจารณาอนุมัติคำขอจากพนักงานในแผนก';
+    return 'รวมรายการแจ้งปัญหาและขอรับบริการทั้งหมดในส่วนที่คุณดูแล';
   };
 
   // Stats calculation
   const totalCount = displayTickets.length;
-  const newOrPendingCount = displayTickets.filter(t => t.status === 'pending' || t.status === 'new' || t.status === 'wait-approve').length;
-  const inProgressCount = displayTickets.filter(t => t.status === 'progress' || t.status === 'in-progress' || t.status === 'wait-parts').length;
-  const resolvedCount = displayTickets.filter(t => t.status === 'resolved' || t.status === 'closed').length;
+  const newOrPendingCount = displayTickets.filter(
+    (t) => t.status === 'pending' || t.status === 'new' || t.status === 'wait-approve'
+  ).length;
+  const inProgressCount = displayTickets.filter(
+    (t) => t.status === 'progress' || t.status === 'in-progress' || t.status === 'wait-parts'
+  ).length;
+  const resolvedCount = displayTickets.filter((t) => t.status === 'resolved' || t.status === 'closed').length;
+  const resolutionPct = totalCount > 0 ? Math.round((resolvedCount / totalCount) * 100) : 0;
+
+  const tabOptions = getTabOptions();
 
   return (
-    <div className="view-container" style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24, paddingBottom: isMobile ? '0px' : undefined }}>
-
-      {/* Mobile Tab Switcher */}
-      {getTabOptions().length > 1 && (
-        <div className="mobile-only mobile-tabs-grid" style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${getTabOptions().length}, 1fr)`,
-          background: 'rgba(15,23,42,0.03)',
-          borderRadius: 'var(--radius-lg)',
-          padding: '4px',
-          border: '1px solid var(--border-light)',
-          gap: '2px',
-          margin: '0 12px 8px 12px',
-        }}>
-          {getTabOptions().map(tab => {
-            const active = deptTab === tab.value;
-            return (
-              <button
-                key={tab.value}
-                onClick={() => setDeptTab(tab.value)}
+    <div className="view-container">
+      {/* 1. Unified Enterprise Page Header Bar */}
+      <div className="page-header-bar">
+        <div className="page-header-main">
+          <div className="page-header-icon">
+            <i
+              className={`fa-solid ${
+                activeNav === 'escalated'
+                  ? 'fa-triangle-exclamation'
+                  : deptTab === 'my-assigned'
+                    ? 'fa-user-check'
+                    : deptTab === 'outbound'
+                      ? 'fa-paper-plane'
+                      : 'fa-layer-group'
+              }`}
+              aria-hidden="true"
+            />
+          </div>
+          <div className="page-header-copy">
+            <div className="page-header-title-row">
+              <h1 className="page-header-title">{getHeaderTitle()}</h1>
+              <span
                 style={{
-                  padding: '8px 12px',
-                  borderRadius: 'var(--radius-md)',
-                  border: 'none',
-                  background: active ? 'var(--bg-card)' : 'transparent',
-                  color: active ? 'var(--primary)' : 'var(--text-muted)',
-                  fontSize: '11px',
-                  fontWeight: active ? 800 : 600,
-                  textAlign: 'center',
-                  cursor: 'pointer',
-                  boxShadow: active ? 'var(--shadow-sm)' : 'none',
-                  transition: 'all 0.2s ease',
-                  whiteSpace: 'nowrap'
+                  background: 'var(--bg-main)',
+                  color: 'var(--text-secondary)',
+                  border: '1px solid var(--border)',
+                  padding: '2px 8px',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: 11,
+                  fontWeight: 600,
+                  fontFamily: 'var(--font-mono)',
+                  fontVariantNumeric: 'tabular-nums'
                 }}
               >
-                {tab.label}
-              </button>
-            );
-          })}
+                {totalCount} รายการ
+              </span>
+            </div>
+            <p className="page-header-subtitle">{getHeaderSubtitle()}</p>
+          </div>
         </div>
-      )}
+
+        <div className="page-header-actions">
+          {tabOptions.length > 1 && (
+            <div className="segmented-tab-bar">
+              {tabOptions.map((tab) => {
+                const active = deptTab === tab.value;
+                return (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    onClick={() => setDeptTab(tab.value)}
+                    className={`segmented-tab-btn ${active ? 'active' : ''}`}
+                  >
+                    {tab.icon && <i className={`fa-solid ${tab.icon}`} style={{ fontSize: 11.5 }} />}
+                    <span>{tab.label}</span>
+                    <span className="segmented-tab-count">{tab.count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="btn btn-primary"
+            style={{ height: 36, padding: '0 14px', fontSize: 12.5, fontWeight: 600 }}
+          >
+            <i className="fa-solid fa-plus" style={{ fontSize: 11 }} />
+            <span>แจ้งปัญหา</span>
+          </button>
+        </div>
+      </div>
 
       <AnimatePresence mode="wait">
         {deptTab === 'wait-approve' ? (
-          <motion.div key="wait-approve" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }} style={{ padding: isMobile ? '0 12px' : '0' }}>
+          <motion.div
+            key="wait-approve"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+          >
             <ApprovalView isEmbedded={true} />
           </motion.div>
         ) : (
-          <motion.div key={deptTab} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}>
-          {/* 4 Stats Cards — Dashboard style */}
-          <div className="dashboard-summary-grid" style={{ marginBottom: 16, marginInline: isMobile ? 12 : 0 }}>
-
-            {/* Card 1: ทั้งหมด */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(37,99,235,0.03) 100%)',
-              padding: '20px 24px',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-sm)',
-              border: '1.5px solid #474d55ff',
-              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-              position: 'relative', overflow: 'hidden',
-              transition: 'var(--transition)', minHeight: 120
-            }}>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
-                <span className="kpi-label" style={{ color:'var(--text-secondary)', fontSize:13, fontWeight:700 }}>TICKET ทั้งหมด</span>
-                <div className="kpi-icon-box" style={{ width:38, height:38, borderRadius:10, background:'#E2E8F0', color: '#676e78ff', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>
-                  <i className="fa-solid fa-ticket" />
+          <motion.div
+            key={deptTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            style={{ display: 'flex', flexDirection: 'column', gap: 20 }}
+          >
+            {/* 2. Enriched 4-Card KPI Strip */}
+            <div className="enterprise-kpi-grid">
+              {/* Card 1: Total */}
+              <div className="enterprise-kpi-card">
+                <div className="enterprise-kpi-top">
+                  <span className="enterprise-kpi-label">รายการทั้งหมดในหน้านี้</span>
+                  <div
+                    className="enterprise-kpi-icon kpi-icon-box"
+                    style={{ background: 'var(--bg-main)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)' }}
+                  >
+                    <i className="fa-solid fa-ticket" />
+                  </div>
+                </div>
+                <div>
+                  <div className="enterprise-kpi-value-row">
+                    <span className="enterprise-kpi-value">{totalCount}</span>
+                    <span className="enterprise-kpi-unit">รายการ</span>
+                  </div>
+                  <div className="enterprise-kpi-bar">
+                    <div className="enterprise-kpi-bar-fill" style={{ width: '100%', background: 'var(--text-muted)' }} />
+                  </div>
+                </div>
+                <div className="enterprise-kpi-footer">
+                  <span>งานที่ยังดำเนินการอยู่</span>
+                  <strong style={{ color: 'var(--text-primary)' }}>{totalCount - resolvedCount} รายการ</strong>
                 </div>
               </div>
-              <div className="kpi-value" style={{ fontSize:32, fontWeight:800, color:'var(--text-primary)', lineHeight:1.1 }}>{totalCount}</div>
-            </div>
 
-            {/* Card 2: เคสใหม่ / รอดำเนินการ */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(56,189,248,0.03) 100%)',
-              padding: '20px 24px',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-sm)',
-              border: '1.5px solid #3b82f6',
-              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-              position: 'relative', overflow: 'hidden',
-              transition: 'var(--transition)', minHeight: 120
-            }}>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
-                <span className="kpi-label" style={{ color:'var(--text-secondary)', fontSize:13, fontWeight:700 }}>
-                  {isMobile ? 'เคสใหม่' : 'เคสใหม่ / รอดำเนินการ'}
-                </span>
-                <div className="kpi-icon-box" style={{ width:38, height:38, borderRadius:10, background:'#E0F2FE', color:'#0284c7', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>
-                  <i className="fa-solid fa-square-plus" />
+              {/* Card 2: New / Pending */}
+              <div className="enterprise-kpi-card">
+                <div className="enterprise-kpi-top">
+                  <span className="enterprise-kpi-label">{isMobile ? 'รอดำเนินการ' : 'รายการใหม่ / รอดำเนินการ'}</span>
+                  <div className="enterprise-kpi-icon kpi-icon-box" style={{ background: 'var(--primary-pale)', color: 'var(--primary)' }}>
+                    <i className="fa-solid fa-square-plus" />
+                  </div>
+                </div>
+                <div>
+                  <div className="enterprise-kpi-value-row">
+                    <span className="enterprise-kpi-value" style={{ color: 'var(--primary)' }}>{newOrPendingCount}</span>
+                    <span className="enterprise-kpi-unit">รายการ</span>
+                  </div>
+                  <div className="enterprise-kpi-bar">
+                    <div
+                      className="enterprise-kpi-bar-fill"
+                      style={{
+                        width: `${totalCount > 0 ? Math.round((newOrPendingCount / totalCount) * 100) : 0}%`,
+                        background: 'var(--primary)'
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="enterprise-kpi-footer">
+                  <span>สัดส่วนรอดำเนินการ</span>
+                  <strong style={{ color: 'var(--primary)' }}>
+                    {totalCount > 0 ? Math.round((newOrPendingCount / totalCount) * 100) : 0}%
+                  </strong>
                 </div>
               </div>
-              <div className="kpi-value" style={{ fontSize:32, fontWeight:800, color:'var(--text-primary)', lineHeight:1.1 }}>{newOrPendingCount}</div>
-            </div>
 
-            {/* Card 3: กำลังดำเนินการ */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(245,158,11,0.03) 100%)',
-              padding: '20px 24px',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-sm)',
-              border: '1px solid #f59e0b',
-              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-              position: 'relative', overflow: 'hidden',
-              transition: 'var(--transition)', minHeight: 120
-            }}>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
-                <span className="kpi-label" style={{ color:'var(--text-secondary)', fontSize:13, fontWeight:700 }}>กำลังดำเนินการ</span>
-                <div className="kpi-icon-box" style={{ width:38, height:38, borderRadius:10, background:'#FEF3C7', color:'#d97706', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>
-                  <i className="fa-solid fa-screwdriver-wrench" />
+              {/* Card 3: In Progress */}
+              <div className="enterprise-kpi-card">
+                <div className="enterprise-kpi-top">
+                  <span className="enterprise-kpi-label">กำลังดำเนินการ</span>
+                  <div className="enterprise-kpi-icon kpi-icon-box" style={{ background: 'var(--warning-pale)', color: 'var(--warning)' }}>
+                    <i className="fa-solid fa-screwdriver-wrench" />
+                  </div>
+                </div>
+                <div>
+                  <div className="enterprise-kpi-value-row">
+                    <span className="enterprise-kpi-value" style={{ color: 'var(--warning)' }}>{inProgressCount}</span>
+                    <span className="enterprise-kpi-unit">รายการ</span>
+                  </div>
+                  <div className="enterprise-kpi-bar">
+                    <div
+                      className="enterprise-kpi-bar-fill"
+                      style={{
+                        width: `${totalCount > 0 ? Math.round((inProgressCount / totalCount) * 100) : 0}%`,
+                        background: 'var(--warning)'
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="enterprise-kpi-footer">
+                  <span>กำลังเร่งช่วยเหลือ</span>
+                  <strong style={{ color: 'var(--warning)' }}>
+                    {totalCount > 0 ? Math.round((inProgressCount / totalCount) * 100) : 0}%
+                  </strong>
                 </div>
               </div>
-              <div className="kpi-value" style={{ fontSize:32, fontWeight:800, color:'var(--text-primary)', lineHeight:1.1 }}>{inProgressCount}</div>
-            </div>
 
-            {/* Card 4: แก้ไขเสร็จสิ้น */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(34,197,94,0.03) 100%)',
-              padding: '20px 24px',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-sm)',
-              border: '1px solid #10b981',
-              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-              position: 'relative', overflow: 'hidden',
-              transition: 'var(--transition)', minHeight: 120
-            }}>
-              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:12 }}>
-                <span className="kpi-label" style={{ color:'var(--text-secondary)', fontSize:13, fontWeight:700 }}>แก้ไขเสร็จสิ้น</span>
-                <div className="kpi-icon-box" style={{ width:38, height:38, borderRadius:10, background:'#D1FAE5', color:'#059669', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18 }}>
-                  <i className="fa-solid fa-circle-check" />
+              {/* Card 4: Resolved */}
+              <div className="enterprise-kpi-card">
+                <div className="enterprise-kpi-top">
+                  <span className="enterprise-kpi-label">แก้ไขแล้ว</span>
+                  <div className="enterprise-kpi-icon kpi-icon-box" style={{ background: 'var(--success-pale)', color: 'var(--success)' }}>
+                    <i className="fa-solid fa-circle-check" />
+                  </div>
+                </div>
+                <div>
+                  <div className="enterprise-kpi-value-row">
+                    <span className="enterprise-kpi-value" style={{ color: 'var(--success)' }}>{resolvedCount}</span>
+                    <span className="enterprise-kpi-unit">รายการ</span>
+                  </div>
+                  <div className="enterprise-kpi-bar">
+                    <div className="enterprise-kpi-bar-fill" style={{ width: `${resolutionPct}%`, background: 'var(--success)' }} />
+                  </div>
+                </div>
+                <div className="enterprise-kpi-footer">
+                  <span>อัตราความสำเร็จ</span>
+                  <strong style={{ color: 'var(--success)' }}>{resolutionPct}%</strong>
                 </div>
               </div>
-              <div className="kpi-value" style={{ fontSize:32, fontWeight:800, color:'var(--text-primary)', lineHeight:1.1 }}>{resolvedCount}</div>
             </div>
 
-          </div>
-
-          {/* Table Card */}
-          <TicketTable 
-            tickets={displayTickets} 
-            title={getHeaderTitle()} 
-            showPersonalToggle={
-              role === ROLES.MANAGER || role === ROLES.ADMIN
-            }
-          />
-        </motion.div>
-      )}
+            {/* 3. Ticket Table Card */}
+            <TicketTable
+              tickets={displayTickets}
+              title={getHeaderTitle()}
+              showPersonalToggle={role === ROLES.MANAGER || role === ROLES.ADMIN}
+            />
+          </motion.div>
+        )}
       </AnimatePresence>
 
       {showForm && <TicketFormModal onClose={() => setShowForm(false)} />}
-
-      <style>{`
-        .kpi-card:hover {
-          transform: translateY(-4px);
-          box-shadow: var(--shadow-md) !important;
-        }
-        @media (max-width: 768px) {
-          div.mobile-only.mobile-tabs-grid {
-            display: grid !important;
-          }
-        }
-        @media (min-width: 769px) {
-          div.mobile-only.mobile-tabs-grid {
-            display: none !important;
-          }
-        }
-      `}</style>
     </div>
   );
 }

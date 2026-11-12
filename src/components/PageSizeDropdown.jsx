@@ -57,7 +57,7 @@ export default function PageSizeDropdown({ value, onChange }) {
           background: 'var(--bg-card)',
           border: '1.5px solid var(--border-light)',
           borderRadius: 'var(--radius-lg)',
-          boxShadow: '0 8px 32px rgba(37,99,235,0.13), 0 2px 8px rgba(37,99,235,0.08)',
+          boxShadow: 'var(--shadow-lg)',
           zIndex: 1000,
           overflow: 'hidden',
           minWidth: '80px',

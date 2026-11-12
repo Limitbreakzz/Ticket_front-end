@@ -214,7 +214,7 @@ export default function PullToRefresh({ children, onRefresh }) {
                       ? 'var(--primary, #3b82f6)' 
                       : 'var(--border-strong, rgba(15, 23, 42, 0.08))',
                     color: isSelected ? '#ffffff' : 'var(--text-muted, #64748b)',
-                    boxShadow: isSelected ? '0 8px 24px rgba(59,130,246,0.35)' : 'none',
+                    boxShadow: isSelected ? '0 4px 12px rgba(15,23,42,0.15)' : 'none',
                     transform: isSelected ? 'scale(1.22)' : 'scale(0.95)',
                     transition: 'all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)',
                   }}

@@ -262,13 +262,13 @@ export default function ApprovalView({ isEmbedded = false }) {
     if (!actionTicket) return;
     const isApproved = actionTicket.type === 'approve';
     if (!isApproved && (!note || !note.trim())) {
-      addToast('กรุณาระบุเหตุผลในการปฏิเสธการขออนุมัติ', 'error');
+      addToast('กรุณาระบุเหตุผลที่ไม่อนุมัติคำขอ', 'error');
       return;
     }
     setLoading(true);
     try {
       await approveTicket(actionTicket.ticket.id, isApproved, note);
-      addToast(isApproved ? 'อนุมัติ Ticket เรียบร้อยแล้ว' : 'ปฏิเสธ Ticket เรียบร้อยแล้ว', 'success');
+      addToast(isApproved ? 'อนุมัติคำขอเรียบร้อยแล้ว' : 'บันทึกการไม่อนุมัติคำขอเรียบร้อยแล้ว', 'success');
       setNote('');
       setActionTicket(null);
       if (reloadTickets) {
@@ -276,7 +276,7 @@ export default function ApprovalView({ isEmbedded = false }) {
       }
     } catch (err) {
       console.error(err);
-      addToast(`ดำเนินการล้มเหลว: ${err.message || err}`, 'error');
+      addToast(`ไม่สามารถดำเนินการได้: ${err.message || err}`, 'error');
     } finally {
       setLoading(false);
     }
@@ -332,90 +332,152 @@ export default function ApprovalView({ isEmbedded = false }) {
     }
   };
 
+  const totalApprovalTickets = pendingApproval.length + approved.length + rejected.length;
+  const approvedPct = totalApprovalTickets > 0 ? Math.round((approved.length / totalApprovalTickets) * 100) : 0;
+
   return (
-    <div className={isEmbedded ? "" : "view-container"}>
+    <div className={isEmbedded ? "" : "view-container"} style={isEmbedded ? { display: 'flex', flexDirection: 'column', gap: 20 } : undefined}>
       {!isEmbedded && (
-        <div style={{ marginBottom: 24 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-            การอนุมัติ Ticket
-          </h2>
-          <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-            Ticket ที่ต้องการการอนุมัติก่อนดำเนินการ
-          </p>
+        <div className="page-header-bar">
+          <div className="page-header-main">
+            <div className="page-header-icon">
+              <i className="fa-solid fa-clipboard-check" aria-hidden="true" />
+            </div>
+            <div className="page-header-copy">
+              <div className="page-header-title-row">
+                <h1 className="page-header-title">รายการรออนุมัติ</h1>
+                <span
+                  style={{
+                    background: pendingApproval.length > 0 ? 'var(--warning-pale)' : 'var(--bg-main)',
+                    color: pendingApproval.length > 0 ? '#b45309' : 'var(--text-secondary)',
+                    border: pendingApproval.length > 0 ? '1px solid rgba(217, 119, 6, 0.3)' : '1px solid var(--border)',
+                    padding: '2px 8px',
+                    borderRadius: 'var(--radius-sm)',
+                    fontSize: 11,
+                    fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums'
+                  }}
+                >
+                  รออนุมัติ {pendingApproval.length} รายการ
+                </span>
+              </div>
+              <p className="page-header-subtitle">
+                ตรวจสอบรายละเอียดคำขอและกดอนุมัติหรือไม่อนุมัติ สำหรับรายการที่ต้องให้หัวหน้างานพิจารณา
+              </p>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* Summary Badges */}
-      <div className="dashboard-summary-grid" style={{ marginBottom: 24 }}>
-
+      {/* Enriched 4-Card KPI Strip */}
+      <div className="enterprise-kpi-grid">
         {/* Card 1: ทั้งหมด */}
-        <div className="kpi-card" style={{
-          background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(99,102,241,0.03) 100%)',
-          padding: '20px 24px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-          border: '1.5px solid #474d55ff', display: 'flex', flexDirection: 'column',
-          justifyContent: 'space-between', position: 'relative', overflow: 'hidden',
-          transition: 'var(--transition)', minHeight: '120px'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>คำขอทั้งหมด</span>
-            <div className="kpi-icon-box" style={{ width: 38, height: 38, borderRadius: 10, background: '#E0E7FF', color: '#4338ca', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-              <i className="fa-solid fa-list-check"></i>
+        <div className="enterprise-kpi-card">
+          <div className="enterprise-kpi-top">
+            <span className="enterprise-kpi-label">คำขออนุมัติทั้งหมด</span>
+            <div className="enterprise-kpi-icon kpi-icon-box" style={{ background: 'var(--accent-pale)', color: 'var(--accent)' }}>
+              <i className="fa-solid fa-list-check" />
             </div>
           </div>
-          <div className="kpi-value" style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{pendingApproval.length + approved.length + rejected.length}</div>
+          <div>
+            <div className="enterprise-kpi-value-row">
+              <span className="enterprise-kpi-value">{totalApprovalTickets}</span>
+              <span className="enterprise-kpi-unit">รายการ</span>
+            </div>
+            <div className="enterprise-kpi-bar">
+              <div className="enterprise-kpi-bar-fill" style={{ width: '100%', background: 'var(--accent)' }} />
+            </div>
+          </div>
+          <div className="enterprise-kpi-footer">
+            <span>พิจารณาแล้ว</span>
+            <strong style={{ color: 'var(--text-primary)' }}>{approved.length + rejected.length} รายการ</strong>
+          </div>
         </div>
 
         {/* Card 2: รออนุมัติ */}
-        <div className="kpi-card" style={{
-          background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(245,158,11,0.03) 100%)',
-          padding: '20px 24px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-          border: '1.5px solid #F59E0B', display: 'flex', flexDirection: 'column',
-          justifyContent: 'space-between', position: 'relative', overflow: 'hidden',
-          transition: 'var(--transition)', minHeight: '120px'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>รออนุมัติ</span>
-            <div className="kpi-icon-box" style={{ width: 38, height: 38, borderRadius: 10, background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-              <i className="fa-solid fa-hourglass-half"></i>
+        <div className="enterprise-kpi-card">
+          <div className="enterprise-kpi-top">
+            <span className="enterprise-kpi-label">รออนุมัติ</span>
+            <div className="enterprise-kpi-icon kpi-icon-box" style={{ background: 'var(--warning-pale)', color: 'var(--warning)' }}>
+              <i className="fa-solid fa-hourglass-half" />
             </div>
           </div>
-          <div className="kpi-value" style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{pendingApproval.length}</div>
+          <div>
+            <div className="enterprise-kpi-value-row">
+              <span className="enterprise-kpi-value" style={{ color: 'var(--warning)' }}>{pendingApproval.length}</span>
+              <span className="enterprise-kpi-unit">รายการ</span>
+            </div>
+            <div className="enterprise-kpi-bar">
+              <div
+                className="enterprise-kpi-bar-fill"
+                style={{
+                  width: `${totalApprovalTickets > 0 ? Math.round((pendingApproval.length / totalApprovalTickets) * 100) : 0}%`,
+                  background: 'var(--warning)'
+                }}
+              />
+            </div>
+          </div>
+          <div className="enterprise-kpi-footer">
+            <span>ต้องดำเนินการ</span>
+            <strong style={{ color: 'var(--warning)' }}>
+              {totalApprovalTickets > 0 ? Math.round((pendingApproval.length / totalApprovalTickets) * 100) : 0}%
+            </strong>
+          </div>
         </div>
 
         {/* Card 3: อนุมัติแล้ว */}
-        <div className="kpi-card" style={{
-          background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(34,197,94,0.03) 100%)',
-          padding: '20px 24px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-          border: '1px solid #10b981', display: 'flex', flexDirection: 'column',
-          justifyContent: 'space-between', position: 'relative', overflow: 'hidden',
-          transition: 'var(--transition)', minHeight: '120px'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>อนุมัติแล้ว</span>
-            <div className="kpi-icon-box" style={{ width: 38, height: 38, borderRadius: 10, background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-              <i className="fa-solid fa-check-double"></i>
+        <div className="enterprise-kpi-card">
+          <div className="enterprise-kpi-top">
+            <span className="enterprise-kpi-label">อนุมัติแล้ว</span>
+            <div className="enterprise-kpi-icon kpi-icon-box" style={{ background: 'var(--success-pale)', color: 'var(--success)' }}>
+              <i className="fa-solid fa-check-double" />
             </div>
           </div>
-          <div className="kpi-value" style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{approved.length}</div>
+          <div>
+            <div className="enterprise-kpi-value-row">
+              <span className="enterprise-kpi-value" style={{ color: 'var(--success)' }}>{approved.length}</span>
+              <span className="enterprise-kpi-unit">รายการ</span>
+            </div>
+            <div className="enterprise-kpi-bar">
+              <div className="enterprise-kpi-bar-fill" style={{ width: `${approvedPct}%`, background: 'var(--success)' }} />
+            </div>
+          </div>
+          <div className="enterprise-kpi-footer">
+            <span>อัตราการอนุมัติ</span>
+            <strong style={{ color: 'var(--success)' }}>{approvedPct}%</strong>
+          </div>
         </div>
 
         {/* Card 4: ปฏิเสธ */}
-        <div className="kpi-card" style={{
-          background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(239,68,68,0.03) 100%)',
-          padding: '20px 24px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-          border: '1px solid #fca5a5', display: 'flex', flexDirection: 'column',
-          justifyContent: 'space-between', position: 'relative', overflow: 'hidden',
-          transition: 'var(--transition)', minHeight: '120px'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>ปฏิเสธ</span>
-            <div className="kpi-icon-box" style={{ width: 38, height: 38, borderRadius: 10, background: '#FEE2E2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-              <i className="fa-solid fa-triangle-exclamation"></i>
+        <div className="enterprise-kpi-card">
+          <div className="enterprise-kpi-top">
+            <span className="enterprise-kpi-label">ไม่อนุมัติ</span>
+            <div className="enterprise-kpi-icon kpi-icon-box" style={{ background: 'var(--danger-pale)', color: 'var(--danger)' }}>
+              <i className="fa-solid fa-triangle-exclamation" />
             </div>
           </div>
-          <div className="kpi-value" style={{ fontSize: 32, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{rejected.length}</div>
+          <div>
+            <div className="enterprise-kpi-value-row">
+              <span className="enterprise-kpi-value" style={{ color: 'var(--danger)' }}>{rejected.length}</span>
+              <span className="enterprise-kpi-unit">รายการ</span>
+            </div>
+            <div className="enterprise-kpi-bar">
+              <div
+                className="enterprise-kpi-bar-fill"
+                style={{
+                  width: `${totalApprovalTickets > 0 ? Math.round((rejected.length / totalApprovalTickets) * 100) : 0}%`,
+                  background: 'var(--danger)'
+                }}
+              />
+            </div>
+          </div>
+          <div className="enterprise-kpi-footer">
+            <span>สัดส่วนไม่อนุมัติ</span>
+            <strong style={{ color: 'var(--danger)' }}>
+              {totalApprovalTickets > 0 ? Math.round((rejected.length / totalApprovalTickets) * 100) : 0}%
+            </strong>
+          </div>
         </div>
-
       </div>
       {/* Search & Filter Bar */}
       {!isMobile ? (
@@ -433,40 +495,48 @@ export default function ApprovalView({ isEmbedded = false }) {
         }}>
           {/* Header Row */}
           <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-            <span style={{ fontWeight: 800, fontSize: 16, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontWeight: 600, fontSize: 15, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
               <i className="fa-solid fa-file-shield" style={{ color: 'var(--primary)' }} aria-hidden="true" />
               รายการรออนุมัติ
             </span>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 8 }}>
+            <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 8, fontVariantNumeric: 'tabular-nums' }}>
               ({pendingApproval.length} รายการ)
             </span>
           </div>
 
-          {/* Desktop Search & Category Filter Dropdown */}
-          <div style={{ display: 'flex', gap: 12, width: '100%', alignItems: 'center' }}>
+          {/* Desktop Search & Category Filter Dropdown + Integrated Clear Action */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(260px, 1.8fr) minmax(180px, 1fr) 120px',
+            gap: 10,
+            width: '100%',
+            alignItems: 'center'
+          }}>
             <div className="topbar-search" style={{
-              flex: 1,
+              width: '100%',
+              minWidth: 0,
               background: 'var(--bg-main)',
               border: '1.5px solid var(--border-light)',
               borderRadius: 'var(--radius-md)',
-              padding: '10px 16px',
+              padding: '0 12px',
+              height: 38,
               display: 'flex',
               alignItems: 'center',
-              gap: 10
+              gap: 8
             }}>
-              <span className="topbar-search-icon" style={{ fontSize: 15, color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
+              <span className="topbar-search-icon" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                 <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
               </span>
               <input
                 type="text"
-                placeholder="ค้นหา Ticket ID, หัวข้อ, หรือผู้แจ้ง..."
+                placeholder="ค้นหารหัสอ้างอิง, เรื่องที่แจ้ง หรือชื่อผู้แจ้ง..."
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
                 style={{
-                  fontSize: '13.5px',
+                  fontSize: '13px',
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
@@ -474,88 +544,91 @@ export default function ApprovalView({ isEmbedded = false }) {
                   color: 'var(--text-primary)'
                 }}
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, padding: 2 }}
+                >
+                  <i className="fa-solid fa-xmark" />
+                </button>
+              )}
             </div>
             
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <CustomDropdown
-                icon="layer-group"
-                label="หมวดหมู่"
-                value={filterCategory}
-                onChange={(val) => { setFilterCategory(val || 'all'); setCurrentPage(1); }}
-                placeholder="ทุกหมวดหมู่"
-                options={[
-                  { value: 'all', label: 'ทุกหมวดหมู่', icon: 'layer-group', iconColor: 'var(--text-muted)' },
-                  { value: 'hardware', label: 'ฮาร์ดแวร์ / อุปกรณ์', icon: 'laptop', iconColor: '#e67e22' },
-                  { value: 'software', label: 'ซอฟต์แวร์ / โปรแกรม', icon: 'code', iconColor: '#3498db' },
-                  { value: 'network', label: 'อินเทอร์เน็ต / Wi-Fi', icon: 'wifi', iconColor: '#eab308' },
-                  { value: 'access', label: 'สิทธิ์เข้าใช้งาน', icon: 'key', iconColor: '#9b59b6' },
-                  { value: 'other', label: 'ทั่วไป / บริการอื่นๆ', icon: 'circle-info', iconColor: '#95a5a6' }
-                ]}
-              />
-            </div>
+            <CustomDropdown
+              icon="layer-group"
+              label="หมวดหมู่"
+              value={filterCategory}
+              onChange={(val) => { setFilterCategory(val || 'all'); setCurrentPage(1); }}
+              placeholder="ทุกหมวดหมู่"
+              options={[
+                { value: 'all', label: 'ทุกหมวดหมู่', icon: 'layer-group', iconColor: 'var(--text-muted)' },
+                { value: 'hardware', label: 'ฮาร์ดแวร์ / อุปกรณ์', icon: 'laptop', iconColor: '#e67e22' },
+                { value: 'software', label: 'ซอฟต์แวร์ / โปรแกรม', icon: 'code', iconColor: '#3498db' },
+                { value: 'network', label: 'อินเทอร์เน็ต / Wi-Fi', icon: 'wifi', iconColor: '#eab308' },
+                { value: 'access', label: 'สิทธิ์เข้าใช้งาน', icon: 'key', iconColor: '#9b59b6' },
+                { value: 'other', label: 'ทั่วไป / บริการอื่นๆ', icon: 'circle-info', iconColor: '#95a5a6' }
+              ]}
+            />
+
+            {/* Dedicated Clear Action Slot in the Grid */}
+            <button
+              type="button"
+              onClick={() => { setFilterCategory('all'); setSearchQuery(''); setHideCompleted(false); setCurrentPage(1); }}
+              disabled={!(filterCategory !== 'all' || searchQuery || hideCompleted)}
+              style={{
+                height: 38,
+                padding: '0 10px',
+                borderRadius: 'var(--radius-md)',
+                background: (filterCategory !== 'all' || searchQuery || hideCompleted) ? 'var(--danger-pale)' : 'transparent',
+                color: (filterCategory !== 'all' || searchQuery || hideCompleted) ? 'var(--danger)' : 'var(--text-muted)',
+                border: `1.5px solid ${(filterCategory !== 'all' || searchQuery || hideCompleted) ? 'rgba(220, 38, 38, 0.25)' : 'var(--border-light)'}`,
+                cursor: (filterCategory !== 'all' || searchQuery || hideCompleted) ? 'pointer' : 'default',
+                fontWeight: 600,
+                fontSize: 12,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                transition: 'all 0.18s ease',
+                whiteSpace: 'nowrap',
+                opacity: (filterCategory !== 'all' || searchQuery || hideCompleted) ? 1 : 0.45
+              }}
+            >
+              <i className="fa-solid fa-rotate-left" style={{ fontSize: 11 }} />
+              <span>ล้างตัวกรอง</span>
+            </button>
           </div>
 
-          {/* Controls Row */}
+          {/* Controls Row: View Options */}
           <div style={{ 
             display: 'flex', 
             alignItems: 'center', 
-            justifyContent: 'space-between', 
-            flexDirection: 'row',
+            justifyContent: 'flex-start',
             gap: 12, 
             width: '100%', 
-            marginTop: 4,
-            minHeight: '32px'
+            marginTop: 2
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>การกรองข้อมูล:</span>
-              <button
-                type="button"
-                onClick={() => { setHideCompleted(!hideCompleted); setCurrentPage(1); }}
-                style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 10, outline: 'none', userSelect: 'none', flexWrap: 'nowrap' }}
-              >
+            <button
+              type="button"
+              onClick={() => { setHideCompleted(!hideCompleted); setCurrentPage(1); }}
+              style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, outline: 'none', userSelect: 'none', flexWrap: 'nowrap' }}
+            >
+              <span style={{
+                position: 'relative', width: 38, height: 20,
+                background: hideCompleted ? 'var(--primary)' : '#cbd5e1',
+                borderRadius: 20, transition: 'background 0.22s cubic-bezier(0.4, 0, 0.2, 1)', display: 'inline-block', flexShrink: 0
+              }}>
                 <span style={{
-                  position: 'relative', width: 44, height: 24,
-                  background: hideCompleted ? 'var(--primary)' : '#cbd5e1',
-                  borderRadius: 24, transition: 'background 0.25s cubic-bezier(0.4, 0, 0.2, 1)', display: 'inline-block', flexShrink: 0
-                }}>
-                  <span style={{
-                    position: 'absolute', top: 3, left: hideCompleted ? 23 : 3,
-                    width: 18, height: 18, borderRadius: '50%', background: 'white',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.18)', transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
-                  }} />
-                </span>
-                <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', textAlign: 'left', whiteSpace: 'nowrap' }}>
-                  ซ่อนเคสที่สำเร็จ / ปิดแล้ว / ยกเลิก
-                </span>
-              </button>
-            </div>
-
-            {(filterCategory !== 'all' || searchQuery || hideCompleted) ? (
-              <button
-                onClick={() => { setFilterCategory('all'); setSearchQuery(''); setHideCompleted(false); setCurrentPage(1); }}
-                style={{
-                  padding: '7px 16px',
-                  borderRadius: 'var(--radius-full)',
-                  background: 'var(--primary-pale)',
-                  color: 'var(--primary)',
-                  border: '1px solid var(--primary-light)',
-                  cursor: 'pointer',
-                  fontWeight: 700,
-                  fontSize: 12,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  transition: 'var(--transition)',
-                  whiteSpace: 'nowrap',
-                  width: 'auto',
-                  justifyContent: 'center'
-                }}
-              >
-                <i className="fa-solid fa-xmark" /> ล้างตัวกรองทั้งหมด
-              </button>
-            ) : (
-              <div style={{ height: 32 }} />
-            )}
+                  position: 'absolute', top: 2, left: hideCompleted ? 20 : 2,
+                  width: 16, height: 16, borderRadius: '50%', background: 'white',
+                  boxShadow: '0 1px 2px rgba(0,0,0,0.2)', transition: 'left 0.22s cubic-bezier(0.4, 0, 0.2, 1)'
+                }} />
+              </span>
+              <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)', textAlign: 'left', whiteSpace: 'nowrap' }}>
+                ซ่อนรายการที่แก้ไขแล้วหรือยกเลิกแล้ว
+              </span>
+            </button>
           </div>
         </div>
       ) : (
@@ -619,7 +692,7 @@ export default function ApprovalView({ isEmbedded = false }) {
             }}>
               <i className="fa-solid fa-magnifying-glass search-icon" style={{ fontSize: 13, color: 'var(--text-muted)', marginRight: 8 }} />
               <input
-                placeholder="ค้นหา Ticket..."
+                placeholder="ค้นหารายการแจ้งปัญหา..."
                 value={searchQuery}
                 onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                 style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: 13, width: '100%', color: 'var(--text-primary)' }}
@@ -703,7 +776,7 @@ export default function ApprovalView({ isEmbedded = false }) {
                   alignItems: 'center',
                   gap: 6
                 }}>
-                  ซ่อนเคสเสร็จสิ้น
+                  ซ่อนรายการที่เสร็จแล้ว
                   <button type="button" onClick={() => { setHideCompleted(false); setCurrentPage(1); }} style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', fontSize: 10, padding: 0 }}><i className="fa-solid fa-xmark" /></button>
                 </span>
               )}
@@ -724,10 +797,10 @@ export default function ApprovalView({ isEmbedded = false }) {
               <i className={pendingApproval.length === 0 ? "fa-solid fa-circle-check" : "fa-solid fa-magnifying-glass"} aria-hidden="true"></i>
             </div>
             <div className="empty-state-title">
-              {pendingApproval.length === 0 ? "ไม่มี Ticket รออนุมัติ" : "ไม่พบผลลัพธ์"}
+              {pendingApproval.length === 0 ? "ยังไม่มีรายการรออนุมัติ" : "ไม่พบรายการที่ค้นหา"}
             </div>
             <div className="empty-state-desc">
-              {pendingApproval.length === 0 ? "ทุกรายการได้รับการพิจารณาแล้ว" : "ไม่พบรายการรออนุมัติที่ตรงกับเงื่อนไขการค้นหา"}
+              {pendingApproval.length === 0 ? "คำขอทั้งหมดได้รับการพิจารณาเรียบร้อยแล้ว" : "ไม่พบรายการรออนุมัติที่ตรงกับการค้นหาหรือตัวกรองที่เลือก"}
             </div>
           </div>
         </div>
@@ -760,24 +833,23 @@ export default function ApprovalView({ isEmbedded = false }) {
                   boxShadow: 'var(--shadow-sm)',
                   flexWrap: 'wrap',
                   cursor: 'pointer',
-                  transition: 'transform 0.15s, border-color 0.15s'
+                  transition: 'var(--transition)'
                 }}
                 onMouseEnter={e => {
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                  e.currentTarget.style.borderColor = 'var(--primary-light)';
+                  e.currentTarget.style.borderColor = 'var(--border-strong)';
                 }}
                 onMouseLeave={e => {
-                  e.currentTarget.style.transform = 'translateY(0)';
                   e.currentTarget.style.borderColor = 'var(--border-light)';
                 }}
               >
                 <div style={{
-                  fontSize: 22,
-                  width: 48,
-                  height: 48,
-                  borderRadius: 10,
-                  background: 'var(--primary-bg)',
+                  fontSize: 18,
+                  width: 42,
+                  height: 42,
+                  borderRadius: 8,
+                  background: 'var(--bg-main)',
                   color: 'var(--primary)',
+                  border: '1px solid var(--border-light)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -792,7 +864,7 @@ export default function ApprovalView({ isEmbedded = false }) {
                       {urgLabels[t.urgency]}
                     </span>
                   </div>
-                  <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)', marginBottom: 2 }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)', marginBottom: 2 }}>
                     {t.subject}
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
@@ -804,7 +876,7 @@ export default function ApprovalView({ isEmbedded = false }) {
                     <i className="fa-solid fa-check" style={{ marginRight: 4 }} aria-hidden="true"></i> อนุมัติ
                   </button>
                   <button className="btn btn-danger btn-sm" id={`reject-${t.id}`} onClick={() => setActionTicket({ ticket: t, type: 'reject' })}>
-                    <i className="fa-solid fa-xmark" style={{ marginRight: 4 }} aria-hidden="true"></i> ปฏิเสธ
+                    <i className="fa-solid fa-xmark" style={{ marginRight: 4 }} aria-hidden="true"></i> ไม่อนุมัติ
                   </button>
                 </div>
               </div>
@@ -815,7 +887,7 @@ export default function ApprovalView({ isEmbedded = false }) {
 
       {/* History */}
       <div className="section-header" style={{ marginTop: 24, marginBottom: 12 }}>
-        <span className="section-title"><i className="fa-solid fa-folder-open" style={{ marginRight: 8 }}></i> ประวัติการอนุมัติ ({filteredHistory.length} รายการ)</span>
+        <span className="section-title"><i className="fa-solid fa-folder-open" style={{ marginRight: 8 }}></i> ประวัติการพิจารณา ({filteredHistory.length} รายการ)</span>
       </div>
       <div className={isMobile ? "" : "table-card"}>
         {filteredHistory.length === 0 ? (
@@ -824,10 +896,10 @@ export default function ApprovalView({ isEmbedded = false }) {
               <i className={[...approved, ...rejected].length === 0 ? "fa-solid fa-folder-open" : "fa-solid fa-magnifying-glass"} aria-hidden="true"></i>
             </div>
             <div className="empty-state-title">
-              {[...approved, ...rejected].length === 0 ? "ยังไม่มีประวัติ" : "ไม่พบผลลัพธ์"}
+              {[...approved, ...rejected].length === 0 ? "ยังไม่มีประวัติการพิจารณา" : "ไม่พบรายการที่ค้นหา"}
             </div>
             <div className="empty-state-desc">
-              {[...approved, ...rejected].length === 0 ? "" : "ไม่พบประวัติการอนุมัติที่ตรงกับเงื่อนไขการค้นหา"}
+              {[...approved, ...rejected].length === 0 ? "" : "ไม่พบประวัติการพิจารณาที่ตรงกับการค้นหาหรือตัวกรองที่เลือก"}
             </div>
           </div>
         ) : isMobile ? (
@@ -869,7 +941,7 @@ export default function ApprovalView({ isEmbedded = false }) {
                       {catInfo?.label}
                     </span>
                     <span className={`badge ${t.managerApproval === 'approved' ? 'badge-resolved' : 'badge-rejected'}`} style={{ fontSize: '11px' }}>
-                      {t.managerApproval === 'approved' ? 'อนุมัติแล้ว' : 'ปฏิเสธ'}
+                      {t.managerApproval === 'approved' ? 'อนุมัติแล้ว' : 'ไม่อนุมัติ'}
                     </span>
                     <span className={`status-tag ${statusInfo.cls}`} style={{ fontSize: '11px' }}>
                       {statusInfo.label}
@@ -889,11 +961,11 @@ export default function ApprovalView({ isEmbedded = false }) {
             <table className="responsive-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Ticket</th>
-                  <th>หมวด</th>
-                  <th>สถานะการอนุมัติ</th>
-                  <th>สถานะ Ticket</th>
+                  <th>รหัสอ้างอิง</th>
+                  <th>เรื่องที่แจ้ง</th>
+                  <th>หมวดหมู่</th>
+                  <th>ผลการพิจารณา</th>
+                  <th>สถานะงาน</th>
                   <th>ผู้แจ้ง</th>
                 </tr>
               </thead>
@@ -928,7 +1000,7 @@ export default function ApprovalView({ isEmbedded = false }) {
                       </td>
                       <td>
                         <span className={`badge ${t.managerApproval === 'approved' ? 'badge-resolved' : 'badge-rejected'}`}>
-                          {t.managerApproval === 'approved' ? <><i className="fa-solid fa-check" style={{ marginRight: 4 }} aria-hidden="true"></i> อนุมัติ</> : <><i className="fa-solid fa-xmark" style={{ marginRight: 4 }} aria-hidden="true"></i> ปฏิเสธ</>}
+                          {t.managerApproval === 'approved' ? <><i className="fa-solid fa-check" style={{ marginRight: 4 }} aria-hidden="true"></i> อนุมัติแล้ว</> : <><i className="fa-solid fa-xmark" style={{ marginRight: 4 }} aria-hidden="true"></i> ไม่อนุมัติ</>}
                         </span>
                       </td>
                       <td>
@@ -1209,10 +1281,10 @@ export default function ApprovalView({ isEmbedded = false }) {
               <div>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                   <i className={`fa-solid ${actionTicket.type === 'approve' ? 'fa-circle-check' : 'fa-circle-xmark'}`} style={{ color: actionTicket.type === 'approve' ? 'var(--success)' : 'var(--danger)' }}></i>
-                  {actionTicket.type === 'approve' ? 'อนุมัติ Ticket' : 'ปฏิเสธ Ticket'}
+                  {actionTicket.type === 'approve' ? 'ยืนยันการอนุมัติคำขอ' : 'ยืนยันการไม่อนุมัติคำขอ'}
                 </h3>
                 <p style={{ margin: '4px 0 0 0', fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-                  คุณต้องการ{actionTicket.type === 'approve' ? 'อนุมัติ' : 'ปฏิเสธ'} Ticket <strong style={{ color: 'var(--primary)' }}>#{actionTicket.ticket.id.substring(0, 8)}</strong> ใช่หรือไม่?
+                  คุณต้องการ{actionTicket.type === 'approve' ? 'อนุมัติ' : 'ไม่อนุมัติ'}รายการ <strong style={{ color: 'var(--primary)' }}>#{actionTicket.ticket.id.substring(0, 8)}</strong> ใช่หรือไม่?
                 </p>
               </div>
               <button 
@@ -1224,15 +1296,15 @@ export default function ApprovalView({ isEmbedded = false }) {
             </div>
 
             <div style={{ fontSize: 13.5, color: 'var(--text-primary)', fontWeight: 600 }}>
-              Ticket: <span style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{actionTicket.ticket.subject}</span>
+              เรื่องที่แจ้ง: <span style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{actionTicket.ticket.subject}</span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)' }}>
-                ความคิดเห็น / เหตุผลประกอบ {actionTicket.type === 'reject' ? <span style={{ color: 'var(--danger)' }}>(จำเป็นต้องระบุ) *</span> : '(ไม่บังคับ)'}
+                หมายเหตุ / เหตุผลประกอบ {actionTicket.type === 'reject' ? <span style={{ color: 'var(--danger)' }}>(จำเป็นต้องระบุ) *</span> : '(ไม่บังคับ)'}
               </label>
               <textarea
-                placeholder={actionTicket.type === 'approve' ? 'ป้อนความคิดเห็นเพิ่มเติม (เช่น ได้รับการอนุมัติแล้ว)...' : 'กรุณาระบุเหตุผลการปฏิเสธ...'}
+                placeholder={actionTicket.type === 'approve' ? 'ระบุหมายเหตุเพิ่มเติม (ถ้ามี)...' : 'กรุณาระบุเหตุผลที่ไม่อนุมัติ...'}
                 value={note}
                 onChange={e => setNote(e.target.value)}
                 rows={3}
@@ -1277,12 +1349,12 @@ export default function ApprovalView({ isEmbedded = false }) {
                 {loading ? (
                   <>
                     <i className="fa-solid fa-spinner fa-spin"></i>
-                    กำลังส่ง...
+                    กำลังบันทึก...
                   </>
                 ) : (
                   <>
                     <i className={`fa-solid ${actionTicket.type === 'approve' ? 'fa-check' : 'fa-xmark'}`}></i>
-                    {actionTicket.type === 'approve' ? 'ยืนยันอนุมัติ' : 'ยืนยันปฏิเสธ'}
+                    {actionTicket.type === 'approve' ? 'ยืนยันอนุมัติ' : 'ยืนยันไม่อนุมัติ'}
                   </>
                 )}
               </button>
@@ -1396,7 +1468,7 @@ export default function ApprovalView({ isEmbedded = false }) {
                 border: '1px solid var(--border-light)',
                 marginTop: 4
               }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>ซ่อนเคสที่สำเร็จ / ปิดแล้ว / ยกเลิก</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>ซ่อนรายการที่แก้ไขแล้วหรือยกเลิกแล้ว</span>
                 <label className="switch" style={{ position: 'relative', display: 'inline-block', width: 44, height: 24, margin: 0 }}>
                   <input
                     type="checkbox"

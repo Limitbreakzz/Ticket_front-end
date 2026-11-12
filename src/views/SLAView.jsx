@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { ROLES, STATUS_LABEL, CATEGORIES } from '../data/mockData';
 import PageSizeDropdown from '../components/PageSizeDropdown';
 import { smoothScrollToTop } from '../utils/scroll';
-import { calcSLA, SLA_STATUS_CONFIG, SLA_POLICY, aggregateSLAStats, formatDeadline, CLOSED_STATUSES } from '../utils/sla';
+import { calcSLA, SLA_POLICY, aggregateSLAStats, CLOSED_STATUSES } from '../utils/sla';
 import { SLABar } from '../components/SLAComponents';
 
 // Inject keyframes style helper for dropdown menu animations
@@ -25,14 +25,12 @@ if (typeof document !== 'undefined') {
 
 const URGENCY_TH = { low: 'ต่ำ', medium: 'ปานกลาง', high: 'สูง', critical: 'วิกฤต' };
 const URGENCY_COLOR = { low: '#16a34a', medium: '#d97706', high: '#ef4444', critical: '#7c3aed' };
-const STATUS_TH = { new: 'ใหม่', open: 'เปิด', 'in-progress': 'กำลังดำเนินการ', pending: 'รออนุมัติ', resolved: 'แก้ไขแล้ว', closed: 'ปิด', rejected: 'ปฏิเสธ' };
 
 // Circular gauge for SLA compliance rate
 function SLAGauge({ value }) {
   const [animatedVal, setAnimatedVal] = useState(0);
 
   useEffect(() => {
-    setAnimatedVal(0);
     const timeout = setTimeout(() => {
       setAnimatedVal(value);
     }, 50);
@@ -57,31 +55,9 @@ function SLAGauge({ value }) {
           transition: 'stroke-dashoffset 1.4s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.5s ease'
         }}
       />
-      <text x={cx} y={cy - 6} textAnchor="middle" fontSize="22" fontWeight="800" fill="var(--text-primary)">{Math.round(animatedVal)}%</text>
-      <text x={cx} y={cy + 12} textAnchor="middle" fontSize="10" fill="var(--text-muted)">อัตราผ่าน</text>
+      <text x={cx} y={cy - 4} textAnchor="middle" fontSize="22" fontWeight="600" style={{ fontVariantNumeric: 'tabular-nums' }} fill="var(--text-primary)">{Math.round(animatedVal)}%</text>
+      <text x={cx} y={cy + 14} textAnchor="middle" fontSize="10.5" fill="var(--text-muted)">อัตราผ่าน</text>
     </svg>
-  );
-}
-
-// Small stat pill
-function SLAStat({ icon, label, value, color, bg, border }) {
-  return (
-    <div className="stat-card" style={{
-      background: bg,
-      borderColor: border,
-      flex: '1 1 140px',
-    }}>
-      <div className="stat-icon" style={{
-        background: color,
-        color: '#fff',
-      }}>
-        {icon}
-      </div>
-      <div className="stat-info">
-        <div className="stat-value">{value}</div>
-        <div className="stat-label">{label}</div>
-      </div>
-    </div>
   );
 }
 
@@ -90,7 +66,7 @@ function TableAvatar({ name, avatarUrl }) {
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
-    setImageError(false);
+    Promise.resolve().then(() => setImageError(false));
   }, [avatarUrl]);
 
   const initials = name ? name.trim().charAt(0).toUpperCase() : 'U';
@@ -373,7 +349,6 @@ export default function SLAView() {
   const [filter, setFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [hideCompleted, setHideCompleted] = useState(false);
-  const [showFilters, setShowFilters] = useState(false);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   // Desktop filter state
   const [statusFilter, setStatusFilter] = useState('');
@@ -450,11 +425,11 @@ export default function SLAView() {
       <span style={{
         background: cfg.bg,
         color: cfg.color,
-        border: `1.5px solid ${cfg.border}`,
-        padding: '4px 10px',
-        borderRadius: 20,
+        border: `1px solid ${cfg.border}`,
+        padding: '3px 9px',
+        borderRadius: 'var(--radius-sm)',
         fontSize: 11,
-        fontWeight: 800,
+        fontWeight: 600,
         display: 'inline-flex',
         alignItems: 'center',
         gap: 5,
@@ -502,7 +477,6 @@ export default function SLAView() {
   const [pageSize, setPageSize] = useState(10);
   const [pageInput, setPageInput] = useState('1');
   const dataSectionRef = useRef(null);
-  const isMounted = useRef(false);
 
   useEffect(() => {
     if (pageInput !== String(currentPage)) {
@@ -556,152 +530,148 @@ export default function SLAView() {
   };
 
   return (
-    <div ref={dataSectionRef} style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* DESKTOP ONLY LAYOUT */}
-      <div className="desktop-only-layout" style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        {/* Desktop Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--primary-pale)', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18 }}>
-                <i className="fa-solid fa-clock-rotate-left"></i>
-              </div>
-              <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', margin: 0 }}>
-                {role === 'manager' ? 'ติดตามกำหนดเวลา SLA ประจำแผนก' : 'ติดตามกำหนดเวลา (SLA)'}
-              </h2>
-            </div>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 8, marginLeft: 46, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-              <span>Service Level Agreement — ติดตามและวิเคราะห์เวลาการแก้ไข Ticket ตามเป้าหมายเวลาดำเนินการ</span>
+    <div ref={dataSectionRef} className="view-container">
+      {/* Unified Enterprise Page Header Bar */}
+      <div className="page-header-bar">
+        <div className="page-header-main">
+          <div className="page-header-icon">
+            <i className="fa-solid fa-clock-rotate-left" aria-hidden="true" />
+          </div>
+          <div className="page-header-copy">
+            <div className="page-header-title-row">
+              <h1 className="page-header-title">
+                {role === 'manager' ? 'ติดตามเวลาทำงานของแผนก' : 'ติดตามเวลาทำงาน'}
+              </h1>
               {role === 'manager' && (
-                <span style={{ fontSize: 11, padding: '2px 8px', borderRadius: 6, background: 'var(--primary-pale)', color: 'var(--primary)', fontWeight: 700, border: '1px solid rgba(37,99,235,0.2)' }}>
+                <span style={{
+                  fontSize: 11,
+                  padding: '2px 8px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--primary-pale)',
+                  color: 'var(--primary)',
+                  fontWeight: 600,
+                  border: '1px solid rgba(37,99,235,0.2)'
+                }}>
                   <i className="fa-solid fa-building" style={{ marginRight: 4 }} />
-                  เฉพาะแผนก {currentUser?.department?.name || currentUser?.departmentName || 'ของท่าน'}
+                  แผนก {currentUser?.department?.name || currentUser?.departmentName || 'ของท่าน'}
                 </span>
               )}
+            </div>
+            <p className="page-header-subtitle">
+              ติดตามเวลารับเรื่องและเวลาแก้ไขปัญหา เทียบกับเวลามาตรฐานตามระดับความสำคัญ
             </p>
           </div>
         </div>
+      </div>
 
+      {/* DESKTOP ONLY LAYOUT */}
+      <div className="desktop-only-layout" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* Desktop SLA Policy Reference */}
-        <div className="table-card" style={{ padding: '20px 24px', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-light)', paddingBottom: 12, marginBottom: 16, marginTop: 0 }}>
+        <div className="table-card" style={{ padding: '16px 20px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-light)', paddingBottom: 10, marginBottom: 12, marginTop: 0 }}>
             <i className="fa-solid fa-clipboard-list" style={{ color: 'var(--primary)' }}></i>
-            เป้าหมายเวลาดำเนินการตามระดับความเร่งด่วน (SLA Policy)
+            เวลามาตรฐานในการดำเนินการตามระดับความสำคัญ
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
             {Object.entries(SLA_POLICY).map(([key, p]) => (
               <div key={key} style={{
-                background: 'var(--bg-card)',
-                border: `1.5px solid ${URGENCY_COLOR[key]}30`,
-                borderRadius: '12px',
-                padding: '16px',
-                boxShadow: 'var(--shadow-sm)',
+                background: 'var(--bg-main)',
+                border: '1px solid var(--border-light)',
+                borderRadius: 'var(--radius-md)',
+                padding: '12px 14px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                transition: 'transform 0.2s',
               }}>
                 <div>
-                  <div style={{ fontSize: 11, fontWeight: 800, color: URGENCY_COLOR[key], textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: URGENCY_COLOR[key], marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ width: 6, height: 6, borderRadius: '50%', background: URGENCY_COLOR[key] }}></span>
                     {URGENCY_TH[key]}
                   </div>
-                  <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1, margin: '4px 0' }}>
+                  <div style={{ fontSize: 20, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)', lineHeight: 1.15, margin: '2px 0' }}>
                     {p.label}
                   </div>
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 8 }}>{p.desc}</div>
+                <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{p.desc}</div>
               </div>
             ))}
           </div>
         </div>
 
         {/* Desktop Stats row */}
-        <div style={{ display: 'flex', gap: 16, alignItems: 'stretch', width: '100%', marginBottom: 8 }}>
+        <div style={{ display: 'flex', gap: 16, alignItems: 'stretch', width: '100%' }}>
           {/* Gauge */}
           {stats.metRate !== null && (
-            <div className="table-card" style={{ display: 'flex', alignItems: 'center', gap: 24, padding: '20px 24px', flex: '1 1 350px', border: '1px solid var(--border-light)', boxShadow: 'var(--shadow-sm)' }}>
+            <div className="table-card" style={{ display: 'flex', alignItems: 'center', gap: 22, padding: '18px 22px', flex: '1 1 340px', border: '1px solid var(--border)', boxShadow: 'var(--shadow-sm)' }}>
               <SLAGauge value={stats.metRate} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
-                <h4 style={{ fontWeight: 800, fontSize: 14.5, color: 'var(--text-primary)', margin: '0 0 4px 0' }}>อัตราทำงานเสร็จทันเวลา</h4>
-                <div style={{ fontSize: 12.5, color: '#10b981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }}></span>
-                  เสร็จทันเวลา: {stats.met} เคส
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5, flex: 1 }}>
+                <h4 style={{ fontWeight: 700, fontSize: 14, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>อัตราการทำงานเสร็จทันเวลา</h4>
+                <div style={{ fontSize: 12.5, color: 'var(--success)', fontWeight: 600, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--success)' }}></span>
+                  เสร็จทันเวลา: {stats.met} รายการ
                 </div>
-                <div style={{ fontSize: 12.5, color: 'var(--danger)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--danger)' }}></span>
-                  เกินกำหนด: {stats.missed} เคส
+                <div style={{ fontSize: 12.5, color: 'var(--danger)', fontWeight: 600, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--danger)' }}></span>
+                  เสร็จช้ากว่ากำหนด: {stats.missed} รายการ
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 600, borderTop: '1px solid var(--border-light)', paddingTop: 6, marginTop: 4, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <div>รวมปิดงานแล้ว: {stats.closedCount} เคส</div>
-                  <div style={{ fontSize: 11.2, fontWeight: 500 }}>Ticket ทั้งหมดในระบบ: {stats.activeCount + stats.closedCount} เคส</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums', borderTop: '1px solid var(--border-light)', paddingTop: 6, marginTop: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <div>ปิดงานแล้ว: {stats.closedCount} รายการ</div>
+                  <div style={{ fontSize: 11 }}>รายการทั้งหมด: {stats.activeCount + stats.closedCount} รายการ</div>
                 </div>
               </div>
             </div>
           )}
-          {/* KPI Pills — kpi-card style */}
-          <div style={{ flex: '2 1 650px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+          {/* KPI Pills */}
+          <div style={{ flex: '2 1 650px', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
             {[
-              { label: 'ยังไม่ได้รับงาน', val: stats.notStarted, icon: 'clock', color: '#6366f1', bg: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(99,102,241,0.02) 100%)', border: '#6366f180', iconBg: '#EEF2FF' },
-              { label: 'ยังอยู่ในเกณฑ์', val: stats.onTrack, icon: 'check', color: '#2563eb', bg: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(37,99,235,0.02) 100%)', border: '#3b82f630', iconBg: '#E0F2FE' },
-              { label: 'ใกล้หมดเวลา', val: stats.atRisk, icon: 'triangle-exclamation', color: '#D97706', bg: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(245,158,11,0.02) 100%)', border: '#F59E0B30', iconBg: '#FEF3C7' },
-              { label: 'เกินกำหนด (ค้าง)', val: stats.breached, icon: 'circle-xmark', color: '#ef4444', bg: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(239,68,68,0.02) 100%)', border: '#ef444430', iconBg: '#FEE2E2' },
-              { label: 'เสร็จทันกำหนด', val: stats.met, icon: 'trophy', color: '#059669', bg: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(34,197,94,0.02) 100%)', border: '#10b98130', iconBg: '#D1FAE5' },
-              { label: 'เสร็จเกินกำหนด', val: stats.missed, icon: 'circle-exclamation', color: '#64748b', bg: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(100,116,139,0.02) 100%)', border: '#64748b80', iconBg: '#E2E8F0' },
+              { label: 'รอเจ้าหน้าที่รับงาน', val: stats.notStarted, icon: 'clock', color: '#4f46e5', iconBg: 'var(--accent-pale)', filterVal: 'active' },
+              { label: 'อยู่ในเวลาที่กำหนด', val: stats.onTrack, icon: 'check', color: 'var(--primary)', iconBg: 'var(--primary-pale)', filterVal: 'active' },
+              { label: 'ใกล้ครบกำหนดเวลา', val: stats.atRisk, icon: 'triangle-exclamation', color: 'var(--warning)', iconBg: 'var(--warning-pale)', filterVal: 'at-risk' },
+              { label: 'เกินเวลาที่กำหนด', val: stats.breached, icon: 'circle-xmark', color: 'var(--danger)', iconBg: 'var(--danger-pale)', filterVal: 'breached' },
+              { label: 'เสร็จทันเวลา', val: stats.met, icon: 'trophy', color: 'var(--success)', iconBg: 'var(--success-pale)', filterVal: 'met' },
+              { label: 'เสร็จช้ากว่ากำหนด', val: stats.missed, icon: 'circle-exclamation', color: 'var(--text-secondary)', iconBg: 'var(--bg-main)', filterVal: 'missed' },
             ].map((kpi, idx) => (
-              <div key={idx} className="table-card" style={{
-                background: kpi.bg,
-                padding: '16px 20px', borderRadius: '12px', boxShadow: 'var(--shadow-sm)',
-                border: `1.5px solid ${kpi.border}`, display: 'flex', flexDirection: 'column',
-                justifyContent: 'space-between', height: '100%', boxSizing: 'border-box'
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>{kpi.label}</span>
-                  <div className="kpi-icon-box" style={{ width: 32, height: 32, borderRadius: 8, background: kpi.iconBg, color: kpi.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
+              <div
+                key={idx}
+                onClick={() => { setFilter(filter === kpi.filterVal ? 'all' : kpi.filterVal); setCurrentPage(1); }}
+                className="enterprise-kpi-card"
+                style={{ cursor: 'pointer', padding: '14px 16px' }}
+              >
+                <div className="enterprise-kpi-top">
+                  <span className="enterprise-kpi-label">{kpi.label}</span>
+                  <div className="enterprise-kpi-icon kpi-icon-box" style={{ width: 30, height: 30, background: kpi.iconBg, color: kpi.color, fontSize: 13 }}>
                     <i className={`fa-solid fa-${kpi.icon}`} aria-hidden="true"></i>
                   </div>
                 </div>
-                <div className="kpi-value" style={{ fontSize: 26, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{kpi.val}</div>
+                <div className="enterprise-kpi-value" style={{ fontSize: 24 }}>{kpi.val}</div>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* MOBILE ONLY LAYOUT (Original Header, Policies & Stats) */}
+      {/* MOBILE ONLY LAYOUT (Policies & Stats) */}
       <div className="mobile-only-layout">
-        {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', margin: 4 }}>
-              ติดตามกำหนดเวลา (SLA)
-            </h2>
-            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 , margin: 4 }}>
-              Service Level Agreement — ติดตามและวิเคราะห์เวลาการแก้ไข Ticket ตามเป้าหมายเวลาดำเนินการ
-            </p>
-          </div>
-        </div>
-
         {/* SLA Policy Reference */}
         <div className="report-chart-card" style={{ marginBottom: 8 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-light)', paddingBottom: 12, marginBottom: 16 }}>
-            <i className="fa-solid fa-clipboard-list" style={{ color: 'var(--text-primary)' }} aria-hidden="true"></i>
-            เป้าหมายเวลาดำเนินการตามระดับความเร่งด่วน (SLA Policy)
+          <h3 style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid var(--border-light)', paddingBottom: 12, marginBottom: 14 }}>
+            <i className="fa-solid fa-clipboard-list" style={{ color: 'var(--primary)' }} aria-hidden="true"></i>
+            เวลามาตรฐานในการดำเนินการตามระดับความสำคัญ
           </h3>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {Object.entries(SLA_POLICY).map(([key, p]) => (
               <div key={key} style={{
                 flex: '1 1 120px',
-                background: 'var(--bg-card)',
-                border: `1.5px solid ${URGENCY_COLOR[key]}60`,
+                background: 'var(--bg-main)',
+                border: '1px solid var(--border-light)',
                 borderRadius: 'var(--radius-md)',
-                padding: '12px 16px',
-                boxShadow: 'var(--shadow-sm)',
+                padding: '12px 14px',
               }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: URGENCY_COLOR[key], textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: URGENCY_COLOR[key], marginBottom: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: URGENCY_COLOR[key] }}></span>
                   {URGENCY_TH[key]}
                 </div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>
+                <div style={{ fontSize: 20, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)', lineHeight: 1.15 }}>
                   {p.label}
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{p.desc}</div>
@@ -711,125 +681,53 @@ export default function SLAView() {
         </div>
 
         {/* Stats row */}
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 8 }}>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
           {/* Gauge */}
           {stats.metRate !== null && (
-            <div className="report-chart-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flex: '1 1 260px', padding: '20px 24px', width: '100%', boxSizing: 'border-box', boxShadow: '0 4px 16px rgba(15, 23, 42, 0.1)' }}>
+            <div className="report-chart-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flex: '1 1 260px', padding: '18px 20px', width: '100%', boxSizing: 'border-box', boxShadow: 'var(--shadow-sm)' }}>
               <SLAGauge value={stats.metRate} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <h4 style={{ fontWeight: 800, fontSize: 14, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>อัตราทำงานเสร็จทันเวลา</h4>
-                <div style={{ fontSize: 12.5, color: '#10b981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981' }}></span>
-                  เสร็จทันเวลา: {stats.met} เคส
+                <h4 style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)', margin: '0 0 2px 0' }}>อัตราการทำงานเสร็จทันเวลา</h4>
+                <div style={{ fontSize: 12.5, color: 'var(--success)', fontWeight: 600, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--success)' }}></span>
+                  เสร็จทันเวลา: {stats.met} รายการ
                 </div>
-                <div style={{ fontSize: 12.5, color: 'var(--danger)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ fontSize: 12.5, color: 'var(--danger)', fontWeight: 600, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'center', gap: 6 }}>
                   <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--danger)' }}></span>
-                  เกินกำหนด: {stats.missed} เคส
+                  เสร็จช้ากว่ากำหนด: {stats.missed} รายการ
                 </div>
-                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 500, borderTop: '1px solid var(--border-light)', paddingTop: 4, marginTop: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <div>รวมปิดงานแล้ว: {stats.closedCount} เคส</div>
-                  <div style={{ fontSize: 11, fontWeight: 500 }}>Ticket ทั้งหมด: {stats.activeCount + stats.closedCount} เคส</div>
+                <div style={{ fontSize: 11.5, color: 'var(--text-muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums', borderTop: '1px solid var(--border-light)', paddingTop: 4, marginTop: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <div>ปิดงานแล้ว: {stats.closedCount} รายการ</div>
+                  <div style={{ fontSize: 11, fontWeight: 500 }}>รายการทั้งหมด: {stats.activeCount + stats.closedCount} รายการ</div>
                 </div>
               </div>
             </div>
           )}
           {/* KPI Pills — kpi-card style */}
-          <div className="dashboard-summary-grid" style={{ flex: 1, gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
-            {/* ยังไม่ได้รับงาน */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(99,102,241,0.03) 100%)',
-              padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-              border: '1.5px solid #6366f180', display: 'flex', flexDirection: 'column',
-              justifyContent: 'space-between', minHeight: '110px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>ยังไม่ได้รับงาน</span>
-                <div className="kpi-icon-box" style={{ width: 34, height: 34, borderRadius: 10, background: '#EEF2FF', color: '#6366f1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>
-                  <i className="fa-solid fa-clock" aria-hidden="true"></i>
+          <div className="dashboard-summary-grid" style={{ flex: 1, gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
+            {[
+              { label: 'รอเจ้าหน้าที่รับงาน', val: stats.notStarted, icon: 'clock', color: '#4f46e5', iconBg: 'var(--accent-pale)' },
+              { label: 'อยู่ในเวลาที่กำหนด', val: stats.onTrack, icon: 'check', color: 'var(--primary)', iconBg: 'var(--primary-pale)' },
+              { label: 'ใกล้ครบกำหนดเวลา', val: stats.atRisk, icon: 'triangle-exclamation', color: 'var(--warning)', iconBg: 'var(--warning-pale)' },
+              { label: 'เกินเวลาที่กำหนด', val: stats.breached, icon: 'circle-xmark', color: 'var(--danger)', iconBg: 'var(--danger-pale)' },
+              { label: 'เสร็จทันเวลา', val: stats.met, icon: 'trophy', color: 'var(--success)', iconBg: 'var(--success-pale)' },
+              { label: 'เสร็จช้ากว่ากำหนด', val: stats.missed, icon: 'circle-exclamation', color: 'var(--text-secondary)', iconBg: 'var(--bg-main)' },
+            ].map((kpi, idx) => (
+              <div key={idx} className="kpi-card" style={{
+                background: 'var(--bg-card)',
+                padding: '14px 16px', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)',
+                border: '1px solid var(--border-light)', display: 'flex', flexDirection: 'column',
+                justifyContent: 'space-between', minHeight: '96px'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                  <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 12, fontWeight: 600 }}>{kpi.label}</span>
+                  <div className="kpi-icon-box" style={{ width: 30, height: 30, borderRadius: 8, background: kpi.iconBg, color: kpi.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>
+                    <i className={`fa-solid fa-${kpi.icon}`} aria-hidden="true"></i>
+                  </div>
                 </div>
+                <div className="kpi-value" style={{ fontSize: 24, fontWeight: 600, fontVariantNumeric: 'tabular-nums', color: 'var(--text-primary)', lineHeight: 1.1 }}>{kpi.val}</div>
               </div>
-              <div className="kpi-value" style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{stats.notStarted}</div>
-            </div>
-
-            {/* ยังอยู่ในเกณฑ์ */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(37,99,235,0.03) 100%)',
-              padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-              border: '1.5px solid #3b82f6', display: 'flex', flexDirection: 'column',
-              justifyContent: 'space-between', minHeight: '110px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>ยังอยู่ในเกณฑ์</span>
-                <div className="kpi-icon-box" style={{ width: 34, height: 34, borderRadius: 10, background: '#E0F2FE', color: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>
-                  <i className="fa-solid fa-check" aria-hidden="true"></i>
-                </div>
-              </div>
-              <div className="kpi-value" style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{stats.onTrack}</div>
-            </div>
-
-            {/* ใกล้หมดเวลา */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(245,158,11,0.03) 100%)',
-              padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-              border: '1.5px solid #F59E0B', display: 'flex', flexDirection: 'column',
-              justifyContent: 'space-between', minHeight: '110px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>ใกล้หมดเวลา</span>
-                <div className="kpi-icon-box" style={{ width: 34, height: 34, borderRadius: 10, background: '#FEF3C7', color: '#D97706', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>
-                  <i className="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-                </div>
-              </div>
-              <div className="kpi-value" style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{stats.atRisk}</div>
-            </div>
-
-            {/* เกินกำหนด (ค้าง) */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(239,68,68,0.03) 100%)',
-              padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-              border: '1px solid #fca5a5', display: 'flex', flexDirection: 'column',
-              justifyContent: 'space-between', minHeight: '110px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>เกินกำหนด (ค้าง)</span>
-                <div className="kpi-icon-box" style={{ width: 34, height: 34, borderRadius: 10, background: '#FEE2E2', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>
-                  <i className="fa-solid fa-circle-xmark" aria-hidden="true"></i>
-                </div>
-              </div>
-              <div className="kpi-value" style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{stats.breached}</div>
-            </div>
-
-            {/* เสร็จทันกำหนด */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(34,197,94,0.03) 100%)',
-              padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-              border: '1px solid #10b981', display: 'flex', flexDirection: 'column',
-              justifyContent: 'space-between', minHeight: '110px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>เสร็จทันกำหนด</span>
-                <div className="kpi-icon-box" style={{ width: 34, height: 34, borderRadius: 10, background: '#D1FAE5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>
-                  <i className="fa-solid fa-trophy" aria-hidden="true"></i>
-                </div>
-              </div>
-              <div className="kpi-value" style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{stats.met}</div>
-            </div>
-
-            {/* เสร็จเกินกำหนด */}
-            <div className="kpi-card" style={{
-              background: 'linear-gradient(135deg, var(--bg-card) 0%, rgba(100,116,139,0.03) 100%)',
-              padding: '16px 20px', borderRadius: '16px', boxShadow: 'var(--shadow-sm)',
-              border: '1.5px solid #64748b80', display: 'flex', flexDirection: 'column',
-              justifyContent: 'space-between', minHeight: '110px'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span className="kpi-label" style={{ color: 'var(--text-secondary)', fontSize: 13, fontWeight: 700 }}>เสร็จเกินกำหนด</span>
-                <div className="kpi-icon-box" style={{ width: 34, height: 34, borderRadius: 10, background: '#E2E8F0', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16 }}>
-                  <i className="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-                </div>
-              </div>
-              <div className="kpi-value" style={{ fontSize: 28, fontWeight: 800, color: 'var(--text-primary)', lineHeight: 1.1 }}>{stats.missed}</div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
@@ -842,103 +740,127 @@ export default function SLAView() {
             <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
               <span style={{ fontWeight: 800, fontSize: 16, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <i className="fa-solid fa-clock-rotate-left" style={{ color: 'var(--primary)' }} aria-hidden="true" />
-                รายการ Ticket ในข้อตกลง SLA
+                รายการติดตามเวลาทำงาน
               </span>
               <span style={{ fontSize: 13, color: 'var(--text-muted)', marginLeft: 8 }}>
                 ({displayTickets.length} รายการ)
               </span>
             </div>
 
-            {/* Desktop Search & SLA Filter Dropdown */}
-            <div style={{ display: 'flex', gap: 12, width: '100%', alignItems: 'center' }}>
+            {/* Desktop Search & SLA Filter Dropdown + Integrated Clear Action */}
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(260px, 1.8fr) minmax(200px, 1fr) 120px',
+              gap: 10,
+              width: '100%',
+              alignItems: 'center'
+            }}>
               <div className="topbar-search" style={{
-                flex: 1,
+                width: '100%',
+                minWidth: 0,
                 background: 'var(--bg-main)',
                 border: '1.5px solid var(--border-light)',
                 borderRadius: 'var(--radius-md)',
-                padding: '10px 16px',
+                padding: '0 12px',
+                height: 38,
                 display: 'flex',
                 alignItems: 'center',
-                gap: 10
+                gap: 8
               }}>
-                <span className="topbar-search-icon" style={{ fontSize: 15, color: 'var(--text-muted)' }}>
+                <span className="topbar-search-icon" style={{ fontSize: 13, color: 'var(--text-muted)' }}>
                   <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                 </span>
                 <input
                   id="sla-search-input"
-                  placeholder="ค้นหา Ticket ID, หัวข้อ, หรือผู้แจ้ง..."
+                  placeholder="ค้นหารหัสอ้างอิง, เรื่องที่แจ้ง หรือชื่อผู้แจ้ง..."
                   value={searchQuery}
                   onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                  style={{ fontSize: 13.5, background: 'transparent', border: 'none', outline: 'none', width: '100%', color: 'var(--text-primary)' }}
+                  style={{ fontSize: 13, background: 'transparent', border: 'none', outline: 'none', width: '100%', color: 'var(--text-primary)' }}
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 11, padding: 2 }}
+                  >
+                    <i className="fa-solid fa-xmark" />
+                  </button>
+                )}
               </div>
 
-              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                <CustomDropdown
-                  icon="filter"
-                  label="ตัวกรอง SLA"
-                  value={filter === 'all' ? '' : filter}
-                  onChange={(v) => { setFilter(v || 'all'); setCurrentPage(1); }}
-                  placeholder="ทั้งหมด"
-                  options={[
-                    { value: 'active',   label: `กำลังดำเนินการ (${tickets.filter(t => !CLOSED_STATUSES.has(t.status)).length})`, icon: 'spinner', iconColor: 'var(--primary)' },
-                    { value: 'met',      label: `เสร็จทันกำหนด (${stats.met})`, icon: 'circle-check', iconColor: '#10b981' },
-                    { value: 'breached', label: `เกินกำหนด (กำลังทำ) (${stats.breached})`, icon: 'triangle-exclamation', iconColor: 'var(--danger)' },
-                    { value: 'at-risk',  label: `ใกล้หมดเวลา (${stats.atRisk})`, icon: 'clock', iconColor: '#d97706' },
-                    { value: 'missed',   label: `เกินกำหนด (ปิดแล้ว) (${stats.missed})`, icon: 'circle-xmark', iconColor: 'var(--text-muted)' },
-                  ]}
-                />
-              </div>
+              <CustomDropdown
+                icon="filter"
+                label="สถานะเวลาทำงาน"
+                value={filter === 'all' ? '' : filter}
+                onChange={(v) => { setFilter(v || 'all'); setCurrentPage(1); }}
+                placeholder="ทั้งหมด"
+                options={[
+                  { value: 'active',   label: `กำลังดำเนินการ (${tickets.filter(t => !CLOSED_STATUSES.has(t.status)).length})`, icon: 'spinner', iconColor: 'var(--primary)' },
+                  { value: 'met',      label: `เสร็จทันเวลา (${stats.met})`, icon: 'circle-check', iconColor: '#10b981' },
+                  { value: 'breached', label: `เกินเวลาที่กำหนด (${stats.breached})`, icon: 'triangle-exclamation', iconColor: 'var(--danger)' },
+                  { value: 'at-risk',  label: `ใกล้ครบกำหนดเวลา (${stats.atRisk})`, icon: 'clock', iconColor: '#d97706' },
+                  { value: 'missed',   label: `เสร็จช้ากว่ากำหนด (${stats.missed})`, icon: 'circle-xmark', iconColor: 'var(--text-muted)' },
+                ]}
+              />
+
+              {/* Dedicated Clear Action Slot in the Grid */}
+              <button
+                type="button"
+                onClick={() => { setFilter('all'); setSearchQuery(''); setHideCompleted(false); setCurrentPage(1); }}
+                disabled={!(filter !== 'all' || searchQuery || hideCompleted)}
+                style={{
+                  height: 38,
+                  padding: '0 10px',
+                  borderRadius: 'var(--radius-md)',
+                  background: (filter !== 'all' || searchQuery || hideCompleted) ? 'var(--danger-pale)' : 'transparent',
+                  color: (filter !== 'all' || searchQuery || hideCompleted) ? 'var(--danger)' : 'var(--text-muted)',
+                  border: `1.5px solid ${(filter !== 'all' || searchQuery || hideCompleted) ? 'rgba(220, 38, 38, 0.25)' : 'var(--border-light)'}`,
+                  cursor: (filter !== 'all' || searchQuery || hideCompleted) ? 'pointer' : 'default',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  transition: 'all 0.18s ease',
+                  whiteSpace: 'nowrap',
+                  opacity: (filter !== 'all' || searchQuery || hideCompleted) ? 1 : 0.45
+                }}
+              >
+                <i className="fa-solid fa-rotate-left" style={{ fontSize: 11 }} />
+                <span>ล้างตัวกรอง</span>
+              </button>
             </div>
 
-            {/* Controls Row: Hide Completed Checkbox & Clear Filters */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, width: '100%', marginTop: 4 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>การกรองข้อมูล:</span>
-                <button
-                  type="button"
-                  onClick={() => { setHideCompleted(!hideCompleted); setCurrentPage(1); }}
-                  style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 10, outline: 'none', userSelect: 'none', flexWrap: 'nowrap' }}
-                >
+            {/* Controls Row: View Options */}
+            <div style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'flex-start',
+              gap: 12, 
+              width: '100%', 
+              marginTop: 2 
+            }}>
+              <button
+                type="button"
+                onClick={() => { setHideCompleted(!hideCompleted); setCurrentPage(1); }}
+                style={{ background: 'transparent', border: 'none', padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8, outline: 'none', userSelect: 'none', flexWrap: 'nowrap' }}
+              >
+                <span style={{
+                  position: 'relative', width: 38, height: 20,
+                  background: hideCompleted ? 'var(--primary)' : '#cbd5e1',
+                  borderRadius: 20, transition: 'background 0.22s cubic-bezier(0.4, 0, 0.2, 1)', display: 'inline-block', flexShrink: 0
+                }}>
                   <span style={{
-                    position: 'relative', width: 44, height: 24,
-                    background: hideCompleted ? 'var(--primary)' : '#cbd5e1',
-                    borderRadius: 24, transition: 'background 0.25s cubic-bezier(0.4, 0, 0.2, 1)', display: 'inline-block', flexShrink: 0
-                  }}>
-                    <span style={{
-                      position: 'absolute', top: 3, left: hideCompleted ? 23 : 3,
-                      width: 18, height: 18, borderRadius: '50%', background: 'white',
-                      boxShadow: '0 1px 4px rgba(0,0,0,0.18)', transition: 'left 0.25s cubic-bezier(0.4, 0, 0.2, 1)'
-                    }} />
-                  </span>
-                  <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-                    ซ่อนเคสที่สำเร็จ / ปิดแล้ว / ยกเลิก
-                  </span>
-                </button>
-              </div>
-
-              {(filter !== 'all' || searchQuery || hideCompleted) && (
-                <button
-                  onClick={() => { setFilter('all'); setSearchQuery(''); setHideCompleted(false); setCurrentPage(1); }}
-                  style={{
-                    padding: '7px 16px',
-                    borderRadius: 'var(--radius-full)',
-                    background: 'var(--primary-pale)',
-                    color: 'var(--primary)',
-                    border: '1px solid var(--primary-light)',
-                    cursor: 'pointer',
-                    fontWeight: 700,
-                    fontSize: 12,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    transition: 'var(--transition)',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  <i className="fa-solid fa-xmark" /> ล้างตัวกรองทั้งหมด
-                </button>
-              )}
+                    position: 'absolute', top: 2, left: hideCompleted ? 20 : 2,
+                    width: 16, height: 16, borderRadius: '50%', background: 'white',
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.2)', transition: 'left 0.22s cubic-bezier(0.4, 0, 0.2, 1)'
+                  }} />
+                </span>
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                  ซ่อนรายการที่แก้ไขแล้วหรือยกเลิกแล้ว
+                </span>
+              </button>
             </div>
           </div>
 
@@ -955,12 +877,12 @@ export default function SLAView() {
                 <table className="responsive-table">
                   <thead>
                     <tr>
-                      <th style={{ minWidth: 70, padding: '12px 8px' }}>รหัส / วันที่</th>
+                      <th style={{ minWidth: 70, padding: '12px 8px' }}>รหัส / วันที่แจ้ง</th>
                       <th style={{ minWidth: 90, padding: '12px 8px' }}>ผู้แจ้ง / แผนก</th>
-                      <th style={{ minWidth: 140, padding: '12px 8px' }}>หัวข้อ / หมวดหมู่</th>
-                      <th style={{ minWidth: 70, padding: '12px 8px' }}>ความเร่งด่วน</th>
+                      <th style={{ minWidth: 140, padding: '12px 8px' }}>เรื่องที่แจ้ง / หมวดหมู่</th>
+                      <th style={{ minWidth: 70, padding: '12px 8px' }}>ความสำคัญ</th>
                       <th style={{ minWidth: 70, padding: '12px 8px' }}>สถานะ</th>
-                      <th style={{ minWidth: 160, padding: '12px 8px' }}>ความคืบหน้า SLA</th>
+                      <th style={{ minWidth: 160, padding: '12px 8px' }}>เวลาทำงาน</th>
                       <th style={{ minWidth: 90, padding: '12px 8px' }}>ผู้รับผิดชอบ</th>
                     </tr>
                   </thead>
@@ -969,16 +891,16 @@ export default function SLAView() {
                       const sla = calcSLA(t);
                       if (!sla) return null;
                       const statusColorMap = {
-                        pending: { bg: 'rgba(59, 130, 246, 0.12)', color: 'rgb(59, 130, 246)', border: 'rgba(59, 130, 246, 0.25)' },
-                        progress: { bg: 'rgba(245, 158, 11, 0.12)', color: 'rgb(245, 158, 11)', border: 'rgba(245, 158, 11, 0.25)' },
-                        'wait-approve': { bg: 'rgba(124, 58, 237, 0.12)', color: 'rgb(124, 58, 237)', border: 'rgba(124, 58, 237, 0.25)' },
-                        approved: { bg: 'rgba(16, 185, 129, 0.12)', color: 'rgb(16, 185, 129)', border: 'rgba(16, 185, 129, 0.25)' },
-                        rejected: { bg: 'rgba(239, 68, 68, 0.12)', color: 'rgb(239, 68, 68)', border: 'rgba(239, 68, 68, 0.25)' },
-                        forwarded: { bg: 'rgba(14, 165, 233, 0.12)', color: 'rgb(14, 165, 233)', border: 'rgba(14, 165, 233, 0.25)' },
-                        'wait-parts': { bg: 'rgba(100, 116, 139, 0.12)', color: 'rgb(100, 116, 139)', border: 'rgba(100, 116, 139, 0.25)' },
-                        resolved: { bg: 'rgba(16, 185, 129, 0.12)', color: 'rgb(16, 185, 129)', border: 'rgba(16, 185, 129, 0.25)' },
-                        closed: { bg: 'rgba(71, 85, 105, 0.12)', color: 'rgb(71, 85, 105)', border: 'rgba(71, 85, 105, 0.25)' },
-                        cancelled: { bg: 'rgba(239, 68, 68, 0.12)', color: 'rgb(239, 68, 68)', border: 'rgba(239, 68, 68, 0.25)' },
+                        pending: { bg: 'var(--status-pending-bg)', color: 'var(--status-pending)', border: 'var(--status-pending-border)' },
+                        progress: { bg: 'var(--status-progress-bg)', color: 'var(--status-progress)', border: 'var(--status-progress-border)' },
+                        'wait-approve': { bg: 'var(--status-approve-bg)', color: 'var(--status-approve)', border: 'var(--status-approve-border)' },
+                        approved: { bg: 'var(--status-approved-bg)', color: 'var(--status-approved)', border: 'var(--status-approved-border)' },
+                        rejected: { bg: 'var(--status-rejected-bg)', color: 'var(--status-rejected)', border: 'var(--status-rejected-border)' },
+                        forwarded: { bg: 'var(--status-forwarded-bg)', color: 'var(--status-forwarded)', border: 'var(--status-forwarded-border)' },
+                        'wait-parts': { bg: 'var(--status-parts-bg)', color: 'var(--status-parts)', border: 'var(--status-parts-border)' },
+                        resolved: { bg: 'var(--status-resolved-bg)', color: 'var(--status-resolved)', border: 'var(--status-resolved-border)' },
+                        closed: { bg: 'var(--status-closed-bg)', color: 'var(--status-closed)', border: 'var(--status-closed-border)' },
+                        cancelled: { bg: 'var(--status-cancelled-bg)', color: 'var(--status-cancelled)', border: 'var(--status-cancelled-border)' },
                       };
                       const statusInfo = STATUS_LABEL[t.status] || { label: t.status, cls: 'status-pending' };
                       const sc = statusColorMap[t.status] || statusColorMap.pending;
@@ -1023,11 +945,11 @@ export default function SLAView() {
                             <span style={{
                               background: t.urgency === 'critical' ? 'rgba(124, 58, 237, 0.12)' : t.urgency === 'high' ? 'rgba(239, 68, 68, 0.12)' : t.urgency === 'medium' ? 'rgba(245, 158, 11, 0.12)' : 'rgba(16, 185, 129, 0.12)',
                               color: URGENCY_COLOR[t.urgency],
-                              border: `1.5px solid ${URGENCY_COLOR[t.urgency]}25`,
-                              padding: '4px 10px',
-                              borderRadius: 20,
+                              border: `1px solid ${URGENCY_COLOR[t.urgency]}30`,
+                              padding: '3px 9px',
+                              borderRadius: 'var(--radius-sm)',
                               fontSize: 11.5,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               whiteSpace: 'nowrap',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -1041,11 +963,11 @@ export default function SLAView() {
                             <span style={{
                               background: sc.bg,
                               color: sc.color,
-                              border: `1.5px solid ${sc.border}`,
-                              padding: '4px 10px',
-                              borderRadius: 20,
+                              border: `1px solid ${sc.border}`,
+                              padding: '3px 9px',
+                              borderRadius: 'var(--radius-sm)',
                               fontSize: 11,
-                              fontWeight: 800,
+                              fontWeight: 600,
                               width: 'fit-content',
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -1200,7 +1122,7 @@ export default function SLAView() {
               gap: 8
             }}>
               <i className="fa-solid fa-clock-rotate-left" style={{ color: 'var(--primary)', fontSize: 15 }} aria-hidden="true" />
-              ติดตาม SLA
+              ติดตามเวลาทำงาน
             </h1>
           </div>
           
@@ -1232,7 +1154,7 @@ export default function SLAView() {
             }}>
               <i className="fa-solid fa-magnifying-glass search-icon" style={{ fontSize: 13, color: 'var(--text-muted)', marginRight: 8 }} />
               <input
-                placeholder="ค้นหา Ticket..."
+                placeholder="ค้นหารายการแจ้งปัญหา..."
                 value={searchQuery}
                 onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                 style={{ border: 'none', background: 'transparent', outline: 'none', fontSize: 13, width: '100%', color: 'var(--text-primary)' }}
@@ -1291,13 +1213,13 @@ export default function SLAView() {
                 alignItems: 'center',
                 gap: 6
               }}>
-                SLA: {
+                เวลาทำงาน: {
                   {
                     active: 'กำลังดำเนินการ',
-                    met: 'เสร็จทันกำหนด',
-                    'at-risk': 'ใกล้หมดเวลา',
-                    breached: 'เกินกำหนด (กำลังทำ)',
-                    missed: 'เกินกำหนด (ปิดแล้ว)'
+                    met: 'เสร็จทันเวลา',
+                    'at-risk': 'ใกล้ครบกำหนดเวลา',
+                    breached: 'เกินเวลาที่กำหนด',
+                    missed: 'เสร็จช้ากว่ากำหนด'
                   }[filter] || filter
                 }
                 <button
@@ -1322,7 +1244,7 @@ export default function SLAView() {
                 alignItems: 'center',
                 gap: 6
               }}>
-                ซ่อนเคสที่สำเร็จ / ปิดแล้ว
+                ซ่อนรายการที่เสร็จแล้ว
                 <button
                   type="button"
                   onClick={() => { setHideCompleted(false); setCurrentPage(1); }}
@@ -1344,18 +1266,21 @@ export default function SLAView() {
           background: 'var(--bg-main)',
           fontSize: 12,
           color: 'var(--text-muted)',
-          fontWeight: 600
+          fontWeight: 600,
+          minHeight: 40
         }}>
           <span>พบ {displayTickets.length} รายการ</span>
-          {(filter !== 'all' || searchQuery || hideCompleted) && (
-            <button 
-              type="button"
-              onClick={() => { setFilter('all'); setSearchQuery(''); setHideCompleted(false); setCurrentPage(1); }}
-              style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 700, cursor: 'pointer' }}
-            >
-              ล้างตัวกรอง
-            </button>
-          )}
+          <div style={{ minWidth: 80, display: 'inline-flex', justifyContent: 'flex-end' }}>
+            {(filter !== 'all' || searchQuery || hideCompleted) ? (
+              <button 
+                type="button"
+                onClick={() => { setFilter('all'); setSearchQuery(''); setHideCompleted(false); setCurrentPage(1); }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--primary)', fontWeight: 700, cursor: 'pointer', padding: 0 }}
+              >
+                ล้างตัวกรอง
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {/* Mobile Cards */}
@@ -1455,7 +1380,7 @@ export default function SLAView() {
                           </div>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 4 }}>
-                          <span style={{ color: 'var(--text-secondary)' }}>SLA Status:</span>
+                          <span style={{ color: 'var(--text-secondary)' }}>เวลาทำงาน:</span>
                           <SLABar ticket={t} showLabel={true} showBottomLabel={false} />
                         </div>
                       </div>
@@ -1715,7 +1640,7 @@ export default function SLAView() {
               <div className="bottom-sheet-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {/* SLA Filter */}
                 <div className="filter-group" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>SLA</label>
+                  <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>สถานะเวลาทำงาน</label>
                   <MobileCustomSelect
                     value={pendingFilter}
                     onChange={v => setPendingFilter(v)}
@@ -1723,10 +1648,10 @@ export default function SLAView() {
                     icon="list"
                     options={[
                       { value: 'active', label: 'กำลังดำเนินการ', icon: 'spinner', iconColor: 'rgb(59,130,246)' },
-                      { value: 'met', label: 'เสร็จทันกำหนด', icon: 'circle-check', iconColor: 'rgb(16,185,129)' },
-                      { value: 'at-risk', label: 'ใกล้หมดเวลา', icon: 'clock', iconColor: 'rgb(245,158,11)' },
-                      { value: 'breached', label: 'เกินกำหนด (กำลังทำ)', icon: 'triangle-exclamation', iconColor: 'rgb(239,68,68)' },
-                      { value: 'missed', label: 'เกินกำหนด (ปิดแล้ว)', icon: 'circle-xmark', iconColor: 'rgb(124,58,237)' }
+                      { value: 'met', label: 'เสร็จทันเวลา', icon: 'circle-check', iconColor: 'rgb(16,185,129)' },
+                      { value: 'at-risk', label: 'ใกล้ครบกำหนดเวลา', icon: 'clock', iconColor: 'rgb(245,158,11)' },
+                      { value: 'breached', label: 'เกินเวลาที่กำหนด', icon: 'triangle-exclamation', iconColor: 'rgb(239,68,68)' },
+                      { value: 'missed', label: 'เสร็จช้ากว่ากำหนด', icon: 'circle-xmark', iconColor: 'rgb(124,58,237)' }
                     ]}
                   />
                 </div>
@@ -1742,7 +1667,7 @@ export default function SLAView() {
                   border: '1px solid var(--border-light)',
                   marginTop: 4
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>ซ่อนเคสที่สำเร็จ / ปิดแล้ว / ยกเลิก</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>ซ่อนรายการที่แก้ไขแล้วหรือยกเลิกแล้ว</span>
                   <label className="switch" style={{ position: 'relative', display: 'inline-block', width: 44, height: 24, margin: 0 }}>
                     <input
                       type="checkbox"

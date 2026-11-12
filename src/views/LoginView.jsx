@@ -45,19 +45,22 @@ export default function LoginView() {
   };
 
   return (
-    <div style={{
-      width: '100vw',
-      height: '100vh',
-      height: '100dvh',
-      display: 'grid',
-      gridTemplateColumns: '1fr',
-      position: 'fixed',
-      inset: 0,
-      zIndex: 9999,
-      overflow: 'hidden',
-      fontFamily: "'Plus Jakarta Sans', 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif",
-      background: 'var(--bg-main, #f8fafc)'
-    }} className="auth-split-root">
+    <div
+      style={{
+        width: '100vw',
+        height: '100vh',
+        height: '100dvh',
+        display: 'grid',
+        gridTemplateColumns: '1fr',
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        overflow: 'hidden',
+        fontFamily: "'Plus Jakarta Sans', 'IBM Plex Sans Thai', system-ui, sans-serif",
+        background: 'var(--bg-main, #f8fafc)'
+      }}
+      className="auth-split-root"
+    >
       <style>{`
         @keyframes shake {
           0%, 100% { transform: translateX(0); }
@@ -131,28 +134,29 @@ export default function LoginView() {
           color: '#ffffff'
         }}
       >
-        {/* GIF Background Overlay (Faded) */}
+        {/* GIF Background Overlay (Faded Animation) */}
         <div style={{
           position: 'absolute',
           inset: 0,
           backgroundImage: 'url(/bg.gif)',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          opacity: 0.07,
+          opacity: 0.08,
           zIndex: 0,
           pointerEvents: 'none'
         }} />
-        {/* Exact Decorative Wavy SVG Background */}
+
+        {/* Decorative Wavy SVG Background */}
         <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 1, pointerEvents: 'none' }}>
-          <svg viewBox="0 0 1440 800" style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', height: 'auto', minHeight: '60%', opacity: 0.8 }} preserveAspectRatio="none">
+          <svg viewBox="0 0 1440 800" style={{ position: 'absolute', bottom: 0, left: 0, width: '100%', height: 'auto', minHeight: '60%', opacity: 0.85 }} preserveAspectRatio="none">
             <path fill="rgba(30, 41, 59, 0.5)" d="M0,320L48,298.7C96,277,192,235,288,234.7C384,235,480,277,576,288C672,299,768,277,864,245.3C960,213,1056,171,1152,165.3C1248,160,1344,192,1392,208L1440,224L1440,800L1392,800C1344,800,1248,800,1152,800C1056,800,960,800,864,800C768,800,672,800,576,800C480,800,384,800,288,800C192,800,96,800,48,800L0,800Z" />
-            <path fill="rgba(56, 189, 248, 0.05)" d="M0,160L48,181.3C96,203,192,245,288,261.3C384,277,480,267,576,234.7C672,203,768,149,864,138.7C960,128,1056,160,1152,186.7C1248,213,1344,235,1392,245.3L1440,256L1440,800L1392,800C1344,800,1248,800,1152,800C1056,800,960,800,864,800C768,800,672,800,576,800C480,800,384,800,288,800C192,800,96,800,48,800L0,800Z" />
-            <path fill="rgba(59, 130, 246, 0.08)" d="M0,64L48,85.3C96,107,192,149,288,149.3C384,149,480,107,576,106.7C672,107,768,149,864,165.3C960,181,1056,171,1152,144C1248,117,1344,75,1392,53.3L1440,32L1440,800L1392,800C1344,800,1248,800,1152,800C1056,800,960,800,864,800C768,800,672,800,576,800C480,800,384,800,288,800C192,800,96,800,48,800L0,800Z" />
+            <path fill="rgba(56, 189, 248, 0.06)" d="M0,160L48,181.3C96,203,192,245,288,261.3C384,277,480,267,576,234.7C672,203,768,149,864,138.7C960,128,1056,160,1152,186.7C1248,213,1344,235,1392,245.3L1440,256L1440,800L1392,800C1344,800,1248,800,1152,800C1056,800,960,800,864,800C768,800,672,800,576,800C480,800,384,800,288,800C192,800,96,800,48,800L0,800Z" />
+            <path fill="rgba(37, 99, 235, 0.1)" d="M0,64L48,85.3C96,107,192,149,288,149.3C384,149,480,107,576,106.7C672,107,768,149,864,165.3C960,181,1056,171,1152,144C1248,117,1344,75,1392,53.3L1440,32L1440,800L1392,800C1344,800,1248,800,1152,800C1056,800,960,800,864,800C768,800,672,800,576,800C480,800,384,800,288,800C192,800,96,800,48,800L0,800Z" />
           </svg>
 
-          {/* Glow Radial Blobs */}
-          <div style={{ position: 'absolute', top: '-100px', right: '-100px', width: '400px', height: '400px', background: 'radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%)', filter: 'blur(40px)' }} />
-          <div style={{ position: 'absolute', bottom: '-100px', left: '-100px', width: '400px', height: '400px', background: 'radial-gradient(circle, rgba(124,58,237,0.12) 0%, transparent 70%)', filter: 'blur(40px)' }} />
+          {/* Glow Radial Highlights */}
+          <div style={{ position: 'absolute', top: '-100px', right: '-100px', width: '400px', height: '400px', background: 'radial-gradient(circle, rgba(37,99,235,0.18) 0%, transparent 70%)', filter: 'blur(40px)' }} />
+          <div style={{ position: 'absolute', bottom: '-100px', left: '-100px', width: '400px', height: '400px', background: 'radial-gradient(circle, rgba(2,132,199,0.16) 0%, transparent 70%)', filter: 'blur(40px)' }} />
         </div>
 
         {/* 1. Top Left App Brand Logo */}
@@ -160,21 +164,21 @@ export default function LoginView() {
           <div style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: 56, height: 56, borderRadius: 16,
-            background: 'rgba(255, 255, 255, 0.06)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            background: 'rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(255, 255, 255, 0.18)',
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)',
-            boxShadow: '0 6px 20px rgba(0, 0, 0, 0.25)'
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)'
           }}>
             <img src="/icon.png" alt="App Icon" style={{ width: 36, height: 36, objectFit: 'contain' }} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           </div>
           <span style={{ fontSize: 32, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.5px' }}>
-            Ticket
+            Ticket Hub
           </span>
         </div>
 
         {/* 2. Center Hero Content Area */}
-        <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 560, margin: 'auto 0' }}>
+        <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 560, margin: 'auto 0' }}>
           <h1 style={{ fontSize: 34, fontWeight: 900, color: '#ffffff', lineHeight: 1.35, margin: 0, letterSpacing: '-0.5px' }}>
             ระบบจัดการปัญหาและงานบริการ <br />
             <span style={{ color: '#38bdf8' }}>
@@ -182,14 +186,26 @@ export default function LoginView() {
             </span>
           </h1>
 
-          <p style={{ fontSize: 14.5, color: '#94a3b8', lineHeight: 1.6, margin: 0 }}>
-            ศูนย์รวมการยื่นเรื่อง ติดตามสถานะคำขอ และประสานงานระหว่างแผนกได้อย่างรวดเร็วและมีประสิทธิภาพ
+          <p style={{ fontSize: 15, color: '#94a3b8', lineHeight: 1.65, margin: 0 }}>
+            ศูนย์รวมการยื่นเรื่อง ติดตามสถานะคำขอ และประสานงานระหว่างแผนกได้อย่างรวดเร็ว ถูกต้อง และมีประสิทธิภาพ
           </p>
+
+          {/* Quick Metrics Strip */}
+          <div style={{ display: 'flex', gap: 14, marginTop: 8 }}>
+            <div style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: 12, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} />
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0' }}>ระบบพร้อมให้บริการ 24 ชม.</span>
+            </div>
+            <div style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', borderRadius: 12, padding: '10px 16px', display: 'flex', alignItems: 'center', gap: 10 }}>
+              <i className="fa-solid fa-bolt" style={{ color: '#38bdf8', fontSize: 12 }} />
+              <span style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0' }}>มาตรฐาน SLA ควบคุมเวลา</span>
+            </div>
+          </div>
         </div>
 
         {/* 3. Bottom Footer */}
         <div style={{ position: 'relative', zIndex: 10, fontSize: 12, color: '#64748b' }}>
-          © 2026 Ticket Systems. All rights reserved.
+          © 2026 Ticket Hub. All rights reserved.
         </div>
       </div>
 
@@ -281,7 +297,7 @@ export default function LoginView() {
           position: 'relative',
           zIndex: 10
         }}>
-          {/* Mobile Centered Brand Header (Matches Same Clean Off-White Theme) */}
+          {/* Mobile Centered Brand Header */}
           <div className="mobile-brand-header" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 10, marginBottom: 4 }}>
             <div style={{
               display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -294,7 +310,7 @@ export default function LoginView() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
               <h1 style={{ fontSize: 26, fontWeight: 900, color: 'var(--text-primary, #0f172a)', margin: 0, letterSpacing: '-0.4px' }}>
-                Ticket
+                Ticket Hub
               </h1>
               <p style={{ fontSize: 13, color: 'var(--text-secondary, #64748b)', margin: 0 }}>
                 ยินดีต้อนรับ! กรุณากรอกข้อมูลเพื่อเข้าสู่ระบบ
@@ -312,7 +328,7 @@ export default function LoginView() {
             </p>
           </div>
 
-          {/* Form Card (Same Crisp White Card) */}
+          {/* Form Card (Crisp White Card with Enhanced Depth) */}
           <div 
             className="auth-form-card"
             style={{
@@ -325,7 +341,7 @@ export default function LoginView() {
             }}
           >
             <h2 style={{ fontSize: 18, fontWeight: 800, color: 'var(--text-primary, #0f172a)', margin: '0 0 20px 0', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <i className="fa-solid fa-right-to-bracket" style={{ color: '#3b82f6', fontSize: 16 }} />
+              <i className="fa-solid fa-right-to-bracket" style={{ color: 'var(--primary, #2563eb)', fontSize: 16 }} />
               เข้าสู่ระบบ
             </h2>
 
@@ -353,7 +369,7 @@ export default function LoginView() {
                       color: 'var(--text-primary, #0f172a)', boxSizing: 'border-box',
                       transition: 'all 0.18s',
                     }}
-                    onFocus={e => { e.target.style.borderColor = 'var(--primary, #3b82f6)'; e.target.style.boxShadow = '0 0 0 3px rgba(59,130,246,0.12)'; }}
+                    onFocus={e => { e.target.style.borderColor = 'var(--primary, #2563eb)'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.12)'; }}
                     onBlur={e => { e.target.style.borderColor = 'var(--border-light, #cbd5e1)'; e.target.style.boxShadow = 'none'; }}
                   />
                 </div>
@@ -382,7 +398,7 @@ export default function LoginView() {
                       color: 'var(--text-primary, #0f172a)', boxSizing: 'border-box',
                       transition: 'all 0.18s',
                     }}
-                    onFocus={e => { e.target.style.borderColor = 'var(--primary, #3b82f6)'; e.target.style.boxShadow = '0 0 0 3px rgba(59,130,246,0.12)'; }}
+                    onFocus={e => { e.target.style.borderColor = 'var(--primary, #2563eb)'; e.target.style.boxShadow = '0 0 0 3px rgba(37,99,235,0.12)'; }}
                     onBlur={e => { e.target.style.borderColor = 'var(--border-light, #cbd5e1)'; e.target.style.boxShadow = 'none'; }}
                   />
                   <div
@@ -425,7 +441,6 @@ export default function LoginView() {
                   padding: '11px 14px',
                   fontSize: 13,
                   fontWeight: 700,
-                  fontFamily: "'Plus Jakarta Sans', 'IBM Plex Sans Thai', 'Inter', system-ui, sans-serif",
                   color: '#dc2626',
                   display: 'flex',
                   alignItems: 'center',
@@ -433,7 +448,7 @@ export default function LoginView() {
                   lineHeight: 1.4
                 }}>
                   <i className="fa-solid fa-circle-xmark" style={{ flexShrink: 0, fontSize: 15 }} />
-                  <span style={{ fontFamily: 'inherit', fontWeight: 700 }}>{error}</span>
+                  <span style={{ fontWeight: 700 }}>{error}</span>
                 </div>
               )}
 
@@ -446,7 +461,7 @@ export default function LoginView() {
                   marginTop: 4,
                   padding: '13px',
                   borderRadius: 'var(--radius-md, 10px)',
-                  background: loading ? 'rgba(59,130,246,0.5)' : 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                  background: loading ? 'rgba(37,99,235,0.5)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
                   color: '#ffffff',
                   border: 'none',
                   fontSize: 14,
@@ -471,7 +486,7 @@ export default function LoginView() {
           </div>
 
           <p style={{ textAlign: 'center', fontSize: 12, color: 'var(--text-muted, #94a3b8)', margin: 0 }}>
-            Ticket System v1.0 · Multi-Department Ticket & Service System
+            Ticket Hub · Multi-Department Ticket & Service System
           </p>
         </div>
       </div>

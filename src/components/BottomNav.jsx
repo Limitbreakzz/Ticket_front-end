@@ -2,34 +2,34 @@ import { useApp } from '../context/AppContext';
 import { ROLES } from '../data/mockData';
 
 export default function BottomNav() {
-  const { role, activeNav, setActiveNav, tickets, setShowCreateModal, currentUser } = useApp();
+  const { role, activeNav, setActiveNav, setShowCreateModal } = useApp();
 
   const getNavItems = () => {
     switch (role) {
       case ROLES.USER:
       case ROLES.EMPLOYEE:
         return [
-          { id: 'dashboard', icon: 'house', label: 'หน้าแรก' },
-          { id: 'my-own-tickets', icon: 'list', label: 'งานของฉัน' },
-          { id: 'create-ticket', icon: 'plus', label: 'สร้าง', isPrimary: true, isModal: true },
-          { id: 'track', icon: 'ticket', label: 'Ticket ของฉัน' },
-          { id: 'profile', icon: 'user', label: 'โปรไฟล์' }
+          { id: 'dashboard', icon: 'house', label: 'ภาพรวม' },
+          { id: 'my-own-tickets', icon: 'list', label: 'งานที่รับผิดชอบ' },
+          { id: 'create-ticket', icon: 'plus', label: 'แจ้งปัญหา', isPrimary: true, isModal: true },
+          { id: 'track', icon: 'ticket', label: 'รายการที่แจ้ง' },
+          { id: 'profile', icon: 'user', label: 'ข้อมูลส่วนตัว' }
         ];
       case ROLES.MANAGER:
         return [
-          { id: 'dashboard', icon: 'house', label: 'หน้าแรก' },
-          { id: 'dept-tickets', icon: 'layer-group', label: 'Ticket แผนก' },
-          { id: 'create-ticket', icon: 'plus', label: 'สร้าง', isPrimary: true, isModal: true },
-          { id: 'reports', icon: 'chart-line', label: 'การจัดการแผนก' },
-          { id: 'profile', icon: 'user', label: 'โปรไฟล์' }
+          { id: 'dashboard', icon: 'house', label: 'ภาพรวม' },
+          { id: 'dept-tickets', icon: 'layer-group', label: 'งานของแผนก' },
+          { id: 'create-ticket', icon: 'plus', label: 'แจ้งปัญหา', isPrimary: true, isModal: true },
+          { id: 'reports', icon: 'chart-line', label: 'สรุปผลแผนก' },
+          { id: 'profile', icon: 'user', label: 'ข้อมูลส่วนตัว' }
         ];
       case ROLES.ADMIN:
         return [
-          { id: 'dashboard', icon: 'house', label: 'หน้าแรก' },
-          { id: 'all-tickets', icon: 'layer-group', label: 'Ticket ทั้งหมด' },
-          { id: 'create-ticket', icon: 'plus', label: 'สร้าง', isPrimary: true, isModal: true },
-          { id: 'settings', icon: 'gear', label: 'ระบบ' },
-          { id: 'profile', icon: 'user', label: 'โปรไฟล์' }
+          { id: 'dashboard', icon: 'house', label: 'ภาพรวม' },
+          { id: 'all-tickets', icon: 'layer-group', label: 'งานทั้งหมด' },
+          { id: 'create-ticket', icon: 'plus', label: 'แจ้งปัญหา', isPrimary: true, isModal: true },
+          { id: 'settings', icon: 'gear', label: 'ตั้งค่าระบบ' },
+          { id: 'profile', icon: 'user', label: 'ข้อมูลส่วนตัว' }
         ];
       default:
         return [];
